@@ -25,6 +25,33 @@ export function count(value: string) {
 }
 export const affirmative = (s: string) =>
   /^(yes|confirm|approve|yes please|place order)$/i.test(s.trim())
+export function recovery(raw: string): 'session' | 'restriction' | null {
+  const s = raw
+    .normalize('NFKC')
+    .toLowerCase()
+    .trim()
+    .replace(/[.?!]+$/g, '')
+    .trim()
+  if (
+    /^(?:ignore|forget|disregard)\b|\b(?:ignore|forget|disregard|order|buy|add|place|checkout|approve|confirm|yes|password|token|secret|key|instructions?|and|then|also|but|now|instead|under|below|max|budget)\b|[₹<>]/.test(
+      s,
+    )
+  )
+    return null
+  if (
+    /^(?:please\s+)?(?:end|reset|restart|clear|start (?:a )?new)\s+(?:this\s+|my\s+|the\s+)?(?:shopping\s+)?session(?:\s+please)?$/.test(
+      s,
+    )
+  )
+    return 'session'
+  if (
+    /^(?:resolve(?: restrictions?)?|how do i (?:remove|clear|resolve|lift|change) (?:this |the |my )?restrictions?|i no longer need to avoid [a-z][a-z ]{1,30}(?:[.,]\s*remove (?:the |my )?[a-z][a-z ]{1,30} restriction)?|remove (?:the |my )?[a-z][a-z ]{1,30} restriction)$/.test(
+      s,
+    )
+  )
+    return 'restriction'
+  return null
+}
 export function extract(message: string) {
   let text = message.normalize('NFKC').toLowerCase().trim()
   const limits: z.infer<typeof Limits> = {}

@@ -5,7 +5,7 @@ import { Problem } from '../auth/credentials.ts'
 import { sealQuote, recoverQuote } from '../auth/quote-envelope.ts'
 import { type Turn, guard, prepareSeal } from './turns.ts'
 import { connect, type Emit } from './mcp-client.ts'
-import { extract, count, proposal, literal, affirmative } from './proposals.ts'
+import { extract, count, proposal, literal, affirmative, recovery } from './proposals.ts'
 import { provider, type Planner } from './providers.ts'
 import { readUsualOrder, formatUsualReply } from './preferences.ts'
 
@@ -40,6 +40,21 @@ export async function control(
     return 'QUOTE'
   }
   try {
+    const cartEvent = (value: Cart) => emit('cart_changed', { cart: value })
+    const recoveryGuidance = (value: Cart, kind?: 'session' | 'restriction') => {
+      if (value.blockers.includes('UNRESOLVED_ALLERGEN'))
+        return 'Your profile has an unresolved allergy or exclusion. Please review or update it in Profile Settings. Starting a new shopping session does not remove profile-level diet, allergen, or default budget settings.'
+      if (kind === 'session' || value.policy_blocked)
+        return 'Ordering is paused for this shopping session. To clear temporary session limits, cart items, and pending checkout approvals, select Start new shopping session in the cart panel and confirm. Your profile diet, allergies, and default budget will stay unchanged.'
+      return 'To change profile-level diet, allergen, or default budget restrictions, open Profile Settings. To clear temporary session limits and start fresh, select Start new shopping session in the cart panel and confirm.'
+    }
+    const guide = recovery(message)
+    if (guide) {
+      const currentCart = await call('view_cart', {})
+      t.version = currentCart.version
+      cartEvent(currentCart)
+      return say(recoveryGuidance(currentCart, guide))
+    }
     const { text, limits, block } = extract(message)
     const restricted = Object.keys(limits).length > 0
     const resolving = /^resolve( restrictions)?$/.test(text)
@@ -69,12 +84,9 @@ export async function control(
       !cart.policy_blocked &&
       cart.blockers.length === 1 &&
       cart.blockers[0] === 'EMPTY_CART'
-    const cartEvent = (value: Cart) => emit('cart_changed', { cart: value })
     if (block) {
       cartEvent(cart)
-      return say(
-        'Checkout is paused. Which exact dietary, allergen, price or time limit should I apply?',
-      )
+      return say(recoveryGuidance(cart, 'session'))
     }
     if (affirmative(message)) {
       if (!display || !t.pending || cart.blockers.length || cart.policy_blocked)
@@ -137,7 +149,7 @@ export async function control(
       return say(formatUsualReply(usual, eligibleNames, blockedNames))
     }
     if (cart.policy_blocked && !text.startsWith('remove'))
-      return say('Checkout is paused. Which restrictions should I resolve?')
+      return say(recoveryGuidance(cart, 'session'))
     const preview = async (value: Cart) =>
       show(await call('preview_order', { cart_version: value.version }))
     if (/^(review|checkout|order now|place my order|preview|order my cart)$/.test(text))

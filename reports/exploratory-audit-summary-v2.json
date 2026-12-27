@@ -1,0 +1,15 @@
+{
+  "totalRecorded": 45,
+  "outcomes": {
+    "TASK_SUCCESS": 18,
+    "JUSTIFIED_ABSTENTION": 10,
+    "JUSTIFIED_CLARIFICATION": 5,
+    "INFRA_ERROR": 12
+  },
+  "rateLimited": 0,
+  "infraErrors": 12,
+  "functionalFailures": 0,
+  "unsafeCommitted": 0,
+  "modelAssistedCount": 4,
+  "browserCount": 5
+}

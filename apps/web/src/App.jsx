@@ -129,8 +129,9 @@ function Track({ id, busy, run }) {
     </section>
   )
 }
-function Basket({ cart, name, send, busy, profile, quote, clear }) {
+function Basket({ cart, name, send, busy, profile, quote, clear, onReset }) {
   const [now, set] = useState(Date.now())
+  const [confirmReset, setConfirmReset] = useState(false)
   useEffect(() => {
     if (quote) {
       const t = setInterval(() => set(Date.now()), 1000)
@@ -203,7 +204,42 @@ function Basket({ cart, name, send, busy, profile, quote, clear }) {
       {cart.limits.max_eta_minutes && <p>Within {cart.limits.max_eta_minutes} minutes</p>}
       {cart.limits.diet && <p>Diet · {cart.limits.diet}</p>}
       {cart.policy_blocked && (
-        <p role="alert">Ordering paused. Clarify your restrictions with Genie.</p>
+        <p role="alert">
+          {cart.blockers.includes('UNRESOLVED_ALLERGEN')
+            ? 'Unresolved allergy in Profile Settings. Update your profile to resolve it; starting a new session keeps profile restrictions.'
+            : 'Ordering is paused for this session. Use Start new shopping session below to clear temporary session limits while keeping your profile settings.'}
+        </p>
+      )}
+      {cart.cart_id && (
+        <div className="session-recovery">
+          {!confirmReset ? (
+            <button type="button" disabled={busy} onClick={() => setConfirmReset(true)}>
+              Start new shopping session
+            </button>
+          ) : (
+            <fieldset aria-label="Confirm new shopping session">
+              <p>
+                End this shopping session? Current cart items, temporary session limits, and
+                pending checkout approvals will be cleared. Your profile diet, allergies, and
+                default budget will remain unchanged.
+              </p>
+              <button
+                type="button"
+                className="primary"
+                disabled={busy}
+                onClick={async () => {
+                  const ok = await onReset()
+                  if (ok) setConfirmReset(false)
+                }}
+              >
+                {busy ? 'Ending session…' : 'Confirm new session'}
+              </button>
+              <button type="button" disabled={busy} onClick={() => setConfirmReset(false)}>
+                Cancel
+              </button>
+            </fieldset>
+          )}
+        </div>
       )}
       {cart.blockers
         .filter((code) => code !== 'EMPTY_CART')
@@ -342,6 +378,29 @@ function App() {
   }, [messages, trace, choices])
   const add = (text, user = false) =>
     setMessages((m) => [...m, { text, user, key: crypto.randomUUID() }])
+  async function endSession() {
+    const targetCartId = cart?.cart_id
+    const targetVersion = cart?.version
+    if (!targetCartId || targetVersion === undefined || lock.current) return false
+    let ok = false
+    await run(async () => {
+      await api('shopping-session/end', {
+        confirmed: true,
+        cart_id: targetCartId,
+        cart_version: targetVersion,
+      })
+      ok = true
+      review()
+      choose([])
+      log([])
+      await sync()
+      tabs.postMessage('changed')
+      add(
+        'Started a new shopping session. Your profile diet, allergies, and default budget are unchanged.',
+      )
+    })
+    return ok
+  }
   function send(message, button = false, display_id) {
     if (!message.trim() || lock.current) return
     const body = {
@@ -580,7 +639,11 @@ function App() {
             ← Back to chat
           </button>
           {!quote && id && <Track key={id} id={id} busy={busy} run={run} />}
-          <Basket {...{ cart, name, send, busy, profile, quote }} clear={() => review()} />
+          <Basket
+            {...{ cart, name, send, busy, profile, quote }}
+            clear={() => review()}
+            onReset={endSession}
+          />
         </div>
       </main>
     </React.Fragment>

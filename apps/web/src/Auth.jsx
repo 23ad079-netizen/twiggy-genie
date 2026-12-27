@@ -32,6 +32,7 @@ export function Form({ profile, submit, busy, error, close }) {
           .split(',')
           .map((x) => x.trim())
           .filter(Boolean),
+        ...(profile ? { memory_enabled: Boolean(d.memory_enabled) } : {}),
       })
     submit(
       profile ? 'profile' : join ? 'signup' : 'login',
@@ -149,6 +150,16 @@ export function Form({ profile, submit, busy, error, close }) {
               defaultValue={profile?.budget ?? 500}
             />
           </label>
+          {profile && (
+            <label>
+              <input
+                name="memory_enabled"
+                type="checkbox"
+                defaultChecked={Boolean(profile.memory_enabled)}
+              />{' '}
+              Remember my usual delivered order (opt-in preference memory)
+            </label>
+          )}
         </React.Fragment>
       )}
       {error && <p role="alert">{error}</p>}
