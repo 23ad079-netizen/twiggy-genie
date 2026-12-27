@@ -1,0 +1,489 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f8f6ee;
+  color: #133f37;
+  font:
+    16px / 1.48 "Segoe UI",
+    sans-serif;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #cfdbd3;
+  background: white;
+  border-radius: 14px;
+  padding: 11px 14px;
+  min-width: 0;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button {
+  font-size: 14px;
+  font-weight: 650;
+}
+button:hover {
+  background: #edf6e9;
+}
+button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #bb4615;
+  outline-offset: 2px;
+}
+.primary,
+.primary:hover {
+  background: #135448;
+  color: white;
+  border: 0;
+}
+.primary:hover {
+  background: #103930;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+.brand {
+  font-family: Georgia, serif;
+  font-weight: bold;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+h1 {
+  font-size: clamp(38px, 4vw, 65px);
+}
+h2 {
+  font-size: 32px;
+}
+h3 {
+  font-size: 18px;
+}
+i,
+em {
+  color: #a93c12;
+}
+p,
+.tags,
+summary,
+label span {
+  color: #526860;
+}
+small {
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  font-weight: bold;
+}
+header,
+.row,
+nav,
+.brand,
+.composer,
+.edit,
+.pair {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header,
+.row {
+  justify-content: space-between;
+}
+.brand {
+  font-size: 30px;
+  gap: 6px;
+}
+.spark {
+  display: inline-grid;
+  place-items: center;
+  background: #ffbb49;
+  border-radius: 50%;
+  width: 41px;
+  height: 41px;
+  color: #173e30;
+  font:
+    28px Georgia,
+    serif;
+}
+.brand em {
+  font-weight: normal;
+}
+.welcome {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  min-height: 100dvh;
+}
+.poster {
+  background: radial-gradient(circle at 72% 55%, #ffdf89, transparent 52%), #ffc65c;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: space-between;
+  padding: 5vh 6vw;
+  gap: 28px;
+}
+.poster .spark {
+  background: #14493e;
+  color: #ffca62;
+}
+.poster h1 {
+  font-size: clamp(62px, 6vw, 102px);
+  margin: 0.18em 0;
+}
+.poster p {
+  color: #324a36;
+  font-size: 18px;
+}
+.poster img {
+  width: 100%;
+  max-height: 40vh;
+  transform: rotate(-5deg);
+}
+.poster b {
+  font-size: 13px;
+}
+.signin {
+  display: grid;
+  align-content: center;
+}
+.form {
+  margin: 30px auto;
+  width: min(90%, 420px);
+  display: grid;
+  gap: 15px;
+}
+.form .form {
+  width: 100%;
+}
+.form h1 {
+  font-size: 40px;
+  margin-bottom: 12px;
+}
+label {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 650;
+}
+label span {
+  font-size: 12px;
+  font-weight: 400;
+}
+label input,
+select {
+  width: 100%;
+  font-weight: 400;
+  font-size: 16px;
+}
+.pair > * {
+  flex: 1;
+  min-width: 0;
+}
+.form button {
+  padding: 14px;
+}
+header {
+  height: 82px;
+  padding: 0 5%;
+  border-bottom: 1px solid #dce1d6;
+  background: #fffef9;
+}
+nav button,
+.edit button {
+  background: transparent;
+  border: none;
+  padding: 8px;
+}
+.layout {
+  max-width: 1380px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(350px, 34%);
+  gap: 24px;
+  height: calc(100dvh - 82px);
+  padding: 24px 4%;
+}
+.chat,
+aside,
+.tracking {
+  background: #fffefa;
+  border: 1px solid #e0e1d4;
+  border-radius: 25px;
+  padding: 25px;
+  min-width: 0;
+  box-shadow: 0 5px 22px #31351e06;
+}
+.chat {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.chat > small {
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+.tags {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.scroll,
+.rail {
+  overflow: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+}
+.scroll {
+  flex: 1;
+  padding: 8px 5px;
+}
+.intro {
+  text-align: center;
+  margin: 6vh auto;
+}
+.intro h1 {
+  margin: 18px 0;
+}
+.intro p {
+  margin-bottom: 16px;
+}
+.intro button {
+  margin: 4px;
+}
+.bubble {
+  padding: 14px 18px;
+  background: #ecf3eb;
+  color: #173f36;
+  width: fit-content;
+  border-radius: 18px 18px 18px 3px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+  max-width: 90%;
+}
+.mine {
+  margin-left: auto;
+  background: #ffdf96;
+  border-radius: 18px 18px 3px 18px;
+}
+.option {
+  display: block;
+  text-align: left;
+  margin: 8px 0;
+}
+.trace {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  font-size: 12px;
+  margin: 14px 0;
+}
+.trace span,
+.badge {
+  background: #f3f0e8;
+  padding: 5px 10px;
+  border-radius: 12px;
+}
+.composer {
+  background: white;
+  border: 1px solid #a8bfb3;
+  padding: 7px;
+  border-radius: 20px;
+}
+.composer input {
+  border: 0;
+  flex: 1;
+}
+.composer button {
+  font-size: 23px;
+  padding: 4px;
+  width: 44px;
+}
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.empty {
+  text-align: center;
+  margin: 38px 0;
+}
+.empty img {
+  width: 54%;
+  margin-bottom: 12px;
+}
+.item,
+aside > p,
+.tracking h3 {
+  margin: 14px 0;
+}
+.item {
+  border-block: 1px dashed #ced7cd;
+  padding: 12px 0;
+}
+.item p,
+.tracking ol {
+  font-size: 14px;
+}
+.edit {
+  gap: 4px;
+}
+.edit button {
+  color: #126254;
+}
+.edit button:nth-child(-n + 2) {
+  font-size: 19px;
+}
+.edit button:last-child {
+  margin-left: auto;
+  color: #a33d19;
+}
+aside > .primary {
+  width: 100%;
+}
+.tracking {
+  background: #e3f1df;
+}
+.mobile {
+  display: none;
+}
+[role="alert"] {
+  background: #ffead8;
+  color: #80230c;
+  border-radius: 12px;
+  padding: 10px;
+}
+aside,
+.tracking {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .welcome,
+  .layout {
+    display: block;
+  }
+  .poster {
+    padding: 24px;
+    position: relative;
+    gap: 26px;
+  }
+  .poster h1 {
+    font-size: 44px;
+  }
+  .poster p,
+  .poster b {
+    display: none;
+  }
+  .poster img {
+    width: 37%;
+    position: absolute;
+    right: 3%;
+    bottom: 8%;
+  }
+  .brand {
+    font-size: 23px;
+  }
+  .spark {
+    width: 30px;
+    height: 30px;
+    font-size: 20px;
+  }
+  header {
+    padding: 0 12px;
+    height: 68px;
+    gap: 4px;
+  }
+  nav {
+    gap: 2px;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .layout {
+    padding: 8px;
+    height: calc(100dvh - 68px);
+  }
+  .chat {
+    height: 100%;
+    padding: 14px;
+    gap: 7px;
+  }
+  .intro {
+    margin: 3vh 0;
+  }
+  .mobile {
+    display: block;
+  }
+  .rail {
+    display: none;
+  }
+  .rail.visible {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    background: #faf8ef;
+    padding: 14px;
+    z-index: 1;
+  }
+  .chat:has(+ .visible) {
+    display: none;
+  }
+  h2 {
+    font-size: 24px;
+  }
+  small {
+    font-size: 10px;
+  }
+  .form {
+    gap: 11px;
+  }
+  .form h1 {
+    font-size: 32px;
+  }
+  .tags {
+    font-size: 12px;
+  }
+  .empty {
+    margin: 18px 0;
+  }
+  .chat > small {
+    font-size: 9px;
+  }
+}
+@media (max-width: 420px) {
+  header .brand {
+    font-size: 20px;
+    gap: 3px;
+  }
+  header .spark {
+    display: none;
+  }
+  nav button {
+    max-width: 96px;
+  }
+  .mobile {
+    padding: 10px;
+  }
+  .item .edit button {
+    padding: 7px;
+  }
+  .intro h1 {
+    font-size: 35px;
+  }
+}

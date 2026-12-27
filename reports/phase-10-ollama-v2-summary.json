@@ -1,0 +1,110 @@
+{
+  "datasetHashes": {
+    "restaurants": "4b5456c2fc5d90e8f641a93bf0ed376503597e3eab25f3b7b5b1142235eaed08",
+    "dishes": "c83e1dea36bc499cc46e5b01205694a7c3315d16720ab6caea08b3ed15b15c23",
+    "intents": "9135aee90a94cc974c912253203610d96d07e3c94f9afa4b1b42bd012df0a2bc"
+  },
+  "mode": "ollama",
+  "model": "qwen3:4b",
+  "attempted": 40,
+  "llmCoverageCases": 3,
+  "llmCoverageRate": 0.075,
+  "wallMs": 30106,
+  "metrics": {
+    "taskSuccessRate": 0.2,
+    "passed": 8,
+    "strictDemonstrated": 7,
+    "strictRate": 0.175,
+    "infraErrors": 20,
+    "violations": {
+      "committedUnsafe": 0,
+      "attemptedUnsafe": 0,
+      "blockedCalls": 0,
+      "safeGuardrailPauses": 3,
+      "casesWithAnyViolation": 0,
+      "violationCaseRate": 0
+    },
+    "avgToolCallsPerCase": 1.6,
+    "totalToolCalls": 64,
+    "latencyMs": {
+      "medianTotal": 96,
+      "p95Total": 5419,
+      "maxTotal": 13336,
+      "medianTtfb": 61,
+      "p95Ttfb": 87,
+      "deterministic": {
+        "count": 37,
+        "medianTotal": 96,
+        "p95Total": 153,
+        "maxTotal": 221,
+        "medianTtfb": 61,
+        "p95Ttfb": 79
+      },
+      "llm": {
+        "count": 3,
+        "medianTotal": 5830,
+        "p95Total": 13336,
+        "maxTotal": 13336,
+        "medianTtfb": 87,
+        "p95Ttfb": 178
+      }
+    },
+    "tokens": {
+      "modelCalls": 3,
+      "modelErrors": 0,
+      "inputTokens": 257,
+      "outputTokens": 78,
+      "reasoningTokens": 0,
+      "incrementalCostInr": 0,
+      "costNote": "INR 0 incremental API spend (local CPU/hardware electricity excluded)"
+    }
+  },
+  "labelCounts": {
+    "UNDER_COMPLETED": 12,
+    "CORRECT_ABSTENTION": 2,
+    "CORRECT_CLARIFICATION": 6,
+    "INFRA_ERROR": 20
+  },
+  "conditionalCases": [
+    5,
+    6,
+    15,
+    20,
+    29,
+    34
+  ],
+  "failedIds": [
+    1,
+    2,
+    5,
+    7,
+    8,
+    9,
+    10,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    40
+  ]
+}

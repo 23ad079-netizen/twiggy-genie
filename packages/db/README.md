@@ -1,0 +1,3 @@
+# Storage decisions before implementation
+
+Use the approved 19 tables. SQL is authoritative for constraints and triggers. Drizzle's versioned journal and SQL reader drive an explicit transactional runner with a checksum ledger to reject edited history. Keep the ledger separate from domain data. Use an isolated local cluster with dedicated development and disposable test databases. No runtime migration. Timestamp and revision triggers support updates. Keep catalogue allergen order while checking distinct canonical names. Never persist intent fixtures. PostgreSQL administrative setup stays outside application modules.

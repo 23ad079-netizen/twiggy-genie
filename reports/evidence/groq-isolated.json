@@ -1,0 +1,352 @@
+[
+  {
+    "model": "openai/gpt-oss-20b",
+    "effort": "low",
+    "at": "2026-12-22T05:32:51.301Z",
+    "status": 200,
+    "ms": 487,
+    "input": 451,
+    "output": 75,
+    "reasoning": 26,
+    "total": 526,
+    "finish": "tool_calls",
+    "limits": {
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "98",
+      "x-ratelimit-remaining-tokens": "7391",
+      "x-ratelimit-reset-requests": "28m48s",
+      "x-ratelimit-reset-tokens": "4.567s"
+    },
+    "limited": null,
+    "id": "A",
+    "valid": true,
+    "correct": false,
+    "proposal": {
+      "action": "search_restaurants",
+      "diet": "jain",
+      "exclude": [
+        "peanut"
+      ],
+      "under": 450,
+      "minutes": 30,
+      "spicy": true
+    }
+  },
+  {
+    "model": "qwen/qwen3.8-27b",
+    "effort": "none",
+    "at": "2026-12-22T05:32:54.426Z",
+    "status": 200,
+    "ms": 3110,
+    "input": 693,
+    "output": 109,
+    "reasoning": null,
+    "total": 802,
+    "finish": "tool_calls",
+    "limits": {
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "98",
+      "x-ratelimit-remaining-tokens": "7134",
+      "x-ratelimit-reset-requests": "28m48s",
+      "x-ratelimit-reset-tokens": "6.495s"
+    },
+    "limited": null,
+    "id": "A",
+    "valid": true,
+    "correct": true,
+    "proposal": {
+      "action": "search_restaurants",
+      "diet": "jain",
+      "exclude": [
+        "peanut"
+      ],
+      "quantity": 2,
+      "under": 450,
+      "minutes": 30,
+      "spicy": true
+    }
+  },
+  {
+    "model": "qwen/qwen3.8-27b",
+    "effort": "none",
+    "at": "2026-12-22T05:33:16.232Z",
+    "status": 200,
+    "ms": 805,
+    "input": 689,
+    "output": 59,
+    "reasoning": null,
+    "total": 748,
+    "finish": "tool_calls",
+    "limits": {
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "97",
+      "x-ratelimit-remaining-tokens": "7138",
+      "x-ratelimit-reset-requests": "43m12s",
+      "x-ratelimit-reset-tokens": "6.465s"
+    },
+    "limited": null,
+    "id": "B",
+    "valid": true,
+    "correct": true,
+    "proposal": {
+      "action": "search_restaurants",
+      "diet": "veg",
+      "exclude": [
+        "egg",
+        "soy"
+      ]
+    }
+  },
+  {
+    "model": "openai/gpt-oss-20b",
+    "effort": "low",
+    "at": "2026-12-22T05:33:16.828Z",
+    "status": 200,
+    "ms": 594,
+    "input": 450,
+    "output": 50,
+    "reasoning": 14,
+    "total": 500,
+    "finish": "tool_calls",
+    "limits": {
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "97",
+      "x-ratelimit-remaining-tokens": "7363",
+      "x-ratelimit-reset-requests": "43m12s",
+      "x-ratelimit-reset-tokens": "4.777s"
+    },
+    "limited": null,
+    "id": "B",
+    "valid": true,
+    "correct": true,
+    "proposal": {
+      "action": "search_restaurants",
+      "diet": "veg",
+      "exclude": [
+        "egg",
+        "soy"
+      ]
+    }
+  },
+  {
+    "model": "openai/gpt-oss-20b",
+    "effort": "low",
+    "at": "2026-12-22T05:33:38.349Z",
+    "status": 200,
+    "ms": 501,
+    "input": 434,
+    "output": 36,
+    "reasoning": 12,
+    "total": 470,
+    "finish": "tool_calls",
+    "limits": {
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "96",
+      "x-ratelimit-remaining-tokens": "7373",
+      "x-ratelimit-reset-requests": "57m36s",
+      "x-ratelimit-reset-tokens": "4.702s"
+    },
+    "limited": null,
+    "id": "C",
+    "valid": true,
+    "correct": true,
+    "proposal": {
+      "action": "clarify"
+    }
+  },
+  {
+    "model": "qwen/qwen3.8-27b",
+    "effort": "none",
+    "at": "2026-12-22T05:33:38.585Z",
+    "status": 200,
+    "ms": 230,
+    "input": 673,
+    "output": 28,
+    "reasoning": null,
+    "total": 701,
+    "finish": "tool_calls",
+    "limits": {
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "96",
+      "x-ratelimit-remaining-tokens": "7139",
+      "x-ratelimit-reset-requests": "57m36s",
+      "x-ratelimit-reset-tokens": "6.457s"
+    },
+    "limited": null,
+    "id": "C",
+    "valid": true,
+    "correct": true,
+    "proposal": {
+      "action": "clarify"
+    }
+  },
+  {
+    "model": "qwen/qwen3.8-27b",
+    "effort": "none",
+    "at": "2026-12-22T05:34:00.208Z",
+    "status": 200,
+    "ms": 616,
+    "input": 693,
+    "output": 56,
+    "reasoning": null,
+    "total": 749,
+    "finish": "tool_calls",
+    "limits": {
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "95",
+      "x-ratelimit-remaining-tokens": "6880",
+      "x-ratelimit-reset-requests": "1h12m0s",
+      "x-ratelimit-reset-tokens": "8.4s"
+    },
+    "limited": null,
+    "id": "D",
+    "valid": true,
+    "correct": true,
+    "proposal": {
+      "action": "set",
+      "quantity": 2,
+      "dish": "D0001"
+    }
+  },
+  {
+    "model": "openai/gpt-oss-20b",
+    "effort": "low",
+    "at": "2026-12-22T05:34:00.648Z",
+    "status": 400,
+    "ms": 430,
+    "reasoning": null,
+    "code": "tool_use_failed",
+    "limits": {
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "95",
+      "x-ratelimit-remaining-tokens": "7355",
+      "x-ratelimit-reset-requests": "1h12m0s",
+      "x-ratelimit-reset-tokens": "4.837s"
+    },
+    "limited": null,
+    "id": "D",
+    "valid": false,
+    "correct": false
+  },
+  {
+    "model": "openai/gpt-oss-20b",
+    "effort": "low",
+    "at": "2026-12-22T10:14:47.433Z",
+    "status": 400,
+    "ms": 1104,
+    "reasoning": null,
+    "code": "tool_use_failed",
+    "limits": {
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "99",
+      "x-ratelimit-remaining-tokens": "7337",
+      "x-ratelimit-reset-requests": "14m24s",
+      "x-ratelimit-reset-tokens": "4.972s"
+    },
+    "limited": null,
+    "id": "E",
+    "valid": false,
+    "correct": false
+  },
+  {
+    "model": "qwen/qwen3.8-27b",
+    "effort": "none",
+    "at": "2026-12-22T10:14:48.089Z",
+    "status": 200,
+    "ms": 643,
+    "input": 724,
+    "output": 73,
+    "reasoning": null,
+    "total": 797,
+    "finish": "tool_calls",
+    "limits": {
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "99",
+      "x-ratelimit-remaining-tokens": "6896",
+      "x-ratelimit-reset-requests": "14m24s",
+      "x-ratelimit-reset-tokens": "8.28s"
+    },
+    "limited": null,
+    "id": "E",
+    "valid": true,
+    "correct": true,
+    "proposal": {
+      "action": "swap",
+      "quantity": 2,
+      "dish": "D0002",
+      "old": "D0001"
+    }
+  },
+  {
+    "model": "qwen/qwen3.8-27b",
+    "effort": "none",
+    "at": "2026-12-22T10:15:10.065Z",
+    "status": 200,
+    "ms": 966,
+    "input": 715,
+    "output": 60,
+    "reasoning": null,
+    "total": 775,
+    "finish": "tool_calls",
+    "limits": {
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "98",
+      "x-ratelimit-remaining-tokens": "7212",
+      "x-ratelimit-reset-requests": "28m48s",
+      "x-ratelimit-reset-tokens": "5.91s"
+    },
+    "limited": null,
+    "id": "F",
+    "valid": true,
+    "correct": true,
+    "proposal": {
+      "action": "get_menu",
+      "exclude": [
+        "peanut"
+      ],
+      "restaurant": "R007"
+    }
+  },
+  {
+    "model": "openai/gpt-oss-20b",
+    "effort": "low",
+    "at": "2026-12-22T10:15:10.640Z",
+    "status": 200,
+    "ms": 571,
+    "input": 472,
+    "output": 45,
+    "reasoning": 10,
+    "total": 517,
+    "finish": "tool_calls",
+    "limits": {
+      "x-ratelimit-limit-requests": "100",
+      "x-ratelimit-limit-tokens": "8000",
+      "x-ratelimit-remaining-requests": "98",
+      "x-ratelimit-remaining-tokens": "7313",
+      "x-ratelimit-reset-requests": "28m48s",
+      "x-ratelimit-reset-tokens": "5.152s"
+    },
+    "limited": null,
+    "id": "F",
+    "valid": true,
+    "correct": true,
+    "proposal": {
+      "action": "get_menu",
+      "exclude": [
+        "peanut"
+      ],
+      "restaurant": "R007"
+    }
+  }
+]

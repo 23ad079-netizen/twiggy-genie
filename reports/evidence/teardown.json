@@ -1,0 +1,26 @@
+[
+  {
+    "kind": "health",
+    "exit": 0,
+    "warning": false,
+    "shutdownMs": 28
+  },
+  {
+    "kind": "tool",
+    "exit": 0,
+    "warning": false,
+    "shutdownMs": 36
+  },
+  {
+    "kind": "stream-finish",
+    "exit": 0,
+    "warning": false,
+    "shutdownMs": 40
+  },
+  {
+    "kind": "stream-abort",
+    "exit": 0,
+    "warning": false,
+    "shutdownMs": 3528
+  }
+]

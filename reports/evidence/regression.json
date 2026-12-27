@@ -1,0 +1,22 @@
+[
+  {
+    "summary": "\r\n> twiggy-phase-one-probes@0.0.1 check\r\n> tsc --noEmit\r\n\r\n",
+    "command": "npm run check",
+    "exit": 0
+  },
+  {
+    "summary": "> twiggy-phase-one-probes@0.0.1 build\r\n> vite build\r\n\r\nvite v8.4.5 building client environment for production...\r\ntransforming...\r\n✓ 14 modules transformed.\r\nrendering chunks...\r\ncomputing gzip size...\r\ndist/index.html                  0.29 kB │ gzip:  0.23 kB\r\ndist/assets/index-ByJVVgSi.js  219.73 kB │ gzip: 68.77 kB\r\n\r\n✓ built in 321ms\r\n",
+    "command": "npm run build",
+    "exit": 0
+  },
+  {
+    "summary": "> twiggy-phase-one-probes@0.0.1 test\r\n> vitest run\r\n\r\n\r\n RUN  v5.1.2 E:/Project/India ai open/1797832421911-twiggy_genie_v1/twiggy_genie_v1/probes/phase-1\r\n\r\n\r\n Test Files  1 passed (1)\r\n      Tests  3 passed (3)\r\n   Start at  10:47:14\r\n   Duration  1.52s (import 75%, tests 14%, transform 9%, worker 2%)\r\n\r\n",
+    "command": "npm run test",
+    "exit": 0
+  },
+  {
+    "summary": "SDK call\r\nSDK 0\r\nSDK call\r\nSDK 1\r\nSDK call\r\nnested\r\nfirst byte ms\r\nInspector modern tools/list\r\nInspector modern tools/call\r\nInspector legacy tools/list\r\nInspector legacy tools/call\r\ncompleted\r\n",
+    "command": "npm run verify",
+    "exit": 0
+  }
+]

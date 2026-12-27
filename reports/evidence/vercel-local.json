@@ -1,0 +1,438 @@
+[
+  {
+    "test": "/health/live",
+    "value": 200
+  },
+  {
+    "test": "/health/ready",
+    "value": 200
+  },
+  {
+    "test": "/",
+    "value": 200
+  },
+  {
+    "test": "/probe/deep",
+    "value": 200
+  },
+  {
+    "test": "missing",
+    "value": 401
+  },
+  {
+    "test": "invalid",
+    "value": 401
+  },
+  {
+    "test": "origin",
+    "value": 403
+  },
+  {
+    "test": "malformed",
+    "value": 400
+  },
+  {
+    "test": "cart denied",
+    "value": 401
+  },
+  {
+    "test": "negotiation",
+    "value": "2025-11-25"
+  },
+  {
+    "test": "unknown_fixture negative",
+    "value": -32602
+  },
+  {
+    "test": "get_menu negative",
+    "value": "tool-error"
+  },
+  {
+    "test": "SDK 1",
+    "value": {
+      "status": 200,
+      "type": "text/event-stream",
+      "protocol": null
+    }
+  },
+  {
+    "test": "SDK 0",
+    "value": {
+      "status": 200,
+      "type": "application/json",
+      "protocol": null
+    }
+  },
+  {
+    "test": "SDK 1",
+    "value": {
+      "status": 202,
+      "type": null,
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK 0",
+    "value": {
+      "status": 202,
+      "type": null,
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK 1",
+    "value": {
+      "status": 405,
+      "type": null,
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK 1",
+    "value": {
+      "status": 200,
+      "type": "text/event-stream",
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK 0",
+    "value": {
+      "status": 405,
+      "type": null,
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK 0",
+    "value": {
+      "status": 200,
+      "type": "application/json",
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK 1",
+    "value": {
+      "status": 200,
+      "type": "text/event-stream",
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK call",
+    "value": {
+      "user": 1,
+      "name": "search_restaurants",
+      "structured": true,
+      "textMatches": true
+    }
+  },
+  {
+    "test": "SDK 0",
+    "value": {
+      "status": 200,
+      "type": "application/json",
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK call",
+    "value": {
+      "user": 0,
+      "name": "search_restaurants",
+      "structured": true,
+      "textMatches": true
+    }
+  },
+  {
+    "test": "SDK 0",
+    "value": {
+      "status": 200,
+      "type": "application/json",
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK call",
+    "value": {
+      "user": 0,
+      "name": "get_menu",
+      "structured": true,
+      "textMatches": true
+    }
+  },
+  {
+    "test": "SDK 1",
+    "value": {
+      "status": 200,
+      "type": "text/event-stream",
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK call",
+    "value": {
+      "user": 1,
+      "name": "get_menu",
+      "structured": true,
+      "textMatches": true
+    }
+  },
+  {
+    "test": "SDK 0",
+    "value": {
+      "status": 200,
+      "type": "application/json",
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK call",
+    "value": {
+      "user": 0,
+      "name": "add_to_cart",
+      "structured": true,
+      "textMatches": true
+    }
+  },
+  {
+    "test": "SDK 1",
+    "value": {
+      "status": 200,
+      "type": "text/event-stream",
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK call",
+    "value": {
+      "user": 1,
+      "name": "add_to_cart",
+      "structured": true,
+      "textMatches": true
+    }
+  },
+  {
+    "test": "SDK 0",
+    "value": {
+      "status": 200,
+      "type": "application/json",
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK call",
+    "value": {
+      "user": 0,
+      "name": "view_cart",
+      "structured": true,
+      "textMatches": true
+    }
+  },
+  {
+    "test": "SDK 1",
+    "value": {
+      "status": 200,
+      "type": "text/event-stream",
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK call",
+    "value": {
+      "user": 1,
+      "name": "view_cart",
+      "structured": true,
+      "textMatches": true
+    }
+  },
+  {
+    "test": "SDK 0",
+    "value": {
+      "status": 200,
+      "type": "application/json",
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK call",
+    "value": {
+      "user": 0,
+      "name": "preview_order",
+      "structured": true,
+      "textMatches": true
+    }
+  },
+  {
+    "test": "SDK 1",
+    "value": {
+      "status": 200,
+      "type": "text/event-stream",
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK call",
+    "value": {
+      "user": 1,
+      "name": "preview_order",
+      "structured": true,
+      "textMatches": true
+    }
+  },
+  {
+    "test": "SDK 0",
+    "value": {
+      "status": 200,
+      "type": "application/json",
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK call",
+    "value": {
+      "user": 0,
+      "name": "place_order",
+      "structured": true,
+      "textMatches": true
+    }
+  },
+  {
+    "test": "SDK 1",
+    "value": {
+      "status": 200,
+      "type": "text/event-stream",
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK call",
+    "value": {
+      "user": 1,
+      "name": "place_order",
+      "structured": true,
+      "textMatches": true
+    }
+  },
+  {
+    "test": "SDK 0",
+    "value": {
+      "status": 200,
+      "type": "application/json",
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK call",
+    "value": {
+      "user": 0,
+      "name": "track_order",
+      "structured": true,
+      "textMatches": true
+    }
+  },
+  {
+    "test": "SDK 1",
+    "value": {
+      "status": 200,
+      "type": "text/event-stream",
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK call",
+    "value": {
+      "user": 1,
+      "name": "track_order",
+      "structured": true,
+      "textMatches": true
+    }
+  },
+  {
+    "test": "SDK 0",
+    "value": {
+      "status": 200,
+      "type": "application/json",
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK call",
+    "value": {
+      "user": 0,
+      "name": "cancel_order",
+      "structured": true,
+      "textMatches": true
+    }
+  },
+  {
+    "test": "SDK 1",
+    "value": {
+      "status": 200,
+      "type": "text/event-stream",
+      "protocol": "2025-11-25"
+    }
+  },
+  {
+    "test": "SDK call",
+    "value": {
+      "user": 1,
+      "name": "cancel_order",
+      "structured": true,
+      "textMatches": true
+    }
+  },
+  {
+    "test": "nested",
+    "value": true
+  },
+  {
+    "test": "first byte ms",
+    "value": 2457
+  },
+  {
+    "test": "Inspector modern tools/list",
+    "value": [
+      "add_to_cart",
+      "cancel_order",
+      "get_menu",
+      "place_order",
+      "preview_order",
+      "search_restaurants",
+      "track_order",
+      "view_cart"
+    ]
+  },
+  {
+    "test": "Inspector modern tools/call",
+    "value": {
+      "tool": "view_cart",
+      "fixture": true
+    }
+  },
+  {
+    "test": "Inspector legacy tools/list",
+    "value": [
+      "add_to_cart",
+      "cancel_order",
+      "get_menu",
+      "place_order",
+      "preview_order",
+      "search_restaurants",
+      "track_order",
+      "view_cart"
+    ]
+  },
+  {
+    "test": "Inspector legacy tools/call",
+    "value": {
+      "tool": "view_cart",
+      "fixture": true
+    }
+  },
+  {
+    "test": "completed",
+    "value": true
+  }
+]

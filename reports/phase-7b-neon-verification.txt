@@ -1,0 +1,381 @@
+STEP 1 LOCAL ONLY | Phase 7B Neon | no database connection
+v24.24.0
+11.13.0
+psql (PostgreSQL) 18.4
+PASS restaurants.json 4b5456c2fc5d90e8f641a93bf0ed376503597e3eab25f3b7b5b1142235eaed08
+PASS restaurants.csv 49dd90a100c5cab710b88e5e828d7276fa050f7d9f3ebf842f0caca1d6814dd8
+PASS dishes.json c83e1dea36bc499cc46e5b01205694a7c3315d16720ab6caea08b3ed15b15c23
+PASS dishes.csv ed8fe10bc0f576be5444e81fe093d5c9e68ee53c09640669550bb54640b92f95
+PASS intents.json 9135aee90a94cc974c912253203610d96d07e3c94f9afa4b1b42bd012df0a2bc
+PASS packages/db/migrations/0000_storage.sql 4314e515446eef1cb5a1728456c382310ca844dde80dfa44facd6e05177cbcd1
+PASS packages/db/migrations/0001_guards.sql 111e00040f3773f90d08c20a47c07a2da5cbadbbedcfcb1a6f4286f3a53bf14f
+PASS packages/db/migrations/0002_limits.sql 3d96a42420a4fecd6d2748a93b99eca751c05b2a0fac17065745655b3d956fbe
+PASS packages/db/migrations/0003_identity.sql 6c6ab906c5c70baa2f2e55cb8e56f52a82140638aa727114915a43886bb9f441
+PASS packages/db/migrations/0004_cart_recovery.sql 33f1964decf0c4185f3fc7b6c9f3ae28c5eb681890517e111a9fcb1132470efa
+PASS packages/db/migrations/0005_confirmation_guard.sql f67a5ebdc36626f3fc6361a701e9c3b99de44d7c544101ec2c59ca97c3cfd2d4
+PASS 120 3000 e3736b4defb1f7a7f338034c77b166d070fd3594f737790c1c356a5a95d5eba6
+Local validation exit 0
+node --input-type=module -e "import fs from 'node:fs';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {stage} from './packages/db/dist/seed.js';import {migrations} from './packages/db/dist/migrate.js';const read=n=>fs.readFileSync(n);const hash=n=>createHash('sha256').update(read(n)).digest('hex');const pins=JSON.parse(read('reports/phase-1b-baseline.json'));for(const n of ['restaurants.json','restaurants.csv','dishes.json','dishes.csv','intents.json']){assert.equal(hash(n),pins[n]);console.log('PASS',n,pins[n])}const root='packages/db/migrations/';const inventory=new Map(read('reports/phase-7b-upload.sha256').toString().trim().split(/\r?\n/).map(x=>x.split('  ').reverse()));const jf=root+'meta/_journal.json';assert.equal(hash(jf),inventory.get(jf).toLowerCase());const journal=JSON.parse(read(jf)).entries;assert.equal(journal.length,6);assert.equal(migrations.length,6);for(const [i,e] of journal.entries()){let n=root+e.tag+'.sql';assert.equal(e.idx,i);assert.equal(e.when,migrations[i].folderMillis);assert.equal(hash(n),inventory.get(n).toLowerCase());assert.equal(hash(n),migrations[i].hash);assert(migrations[i].sql.every(s=>s.trim()));console.log('PASS',n,hash(n))}const s=stage();assert.equal(s.places.length,120);assert.equal(s.menu.length,3000);assert.equal(s.source_digest,'e3736b4defb1f7a7f338034c77b166d070fd3594f737790c1c356a5a95d5eba6');console.log('PASS',s.places.length,s.menu.length,s.source_digest)"
+Step 2 PASS (owner-operated Windows PowerShell 7). twiggy-genie-staging / production / twiggy_genie, PostgreSQL 18.7 (70668ff2). Login twiggy_genie_owner, owns database true, password used true, superuser off. SSL true, OpenSSL TLSv1.3, TLS_AES_256_GCM_SHA384, 256 bits. Public relations 0, routines 0, runtime role absent. Exit 0.
+
+The system trust store failed certificate verification. The successful psql run used PGSSLMODE=verify-full, PGGSSENCMODE=disable and PGSSLROOTCERT=$env:LOCALAPPDATA\TwiggyGenie\certs\cacert.pem from https://curl.se/ca/cacert.pem. The assumed neondb_owner login was incorrect. Authentication succeeded with twiggy_genie_owner. Node uses NODE_EXTRA_CA_CERTS at startup with explicit TLS server name and rejectUnauthorized enabled. No change to loopback configuration, pooled identity or runtime grants.
+
+Local regression only. Syntax checks exit 0. No Neon requests. Both valid mock paths deliberately stop before real seed SQL. No full MCP suite or hosted pass claimed.
+$ErrorActionPreference='Stop'
+$node='.\probes\phase-1\node_modules\node-win-x64\bin\node.exe'
+$env:NODE_EXTRA_CA_CERTS="$env:USERPROFILE\AppData\Local\TwiggyGenie\certs\cacert.pem"
+foreach($f in 'scripts/hosted-bootstrap.mjs','scripts/hosted-check.mjs','packages/db/neon.mjs','tests/mcp/integration.mjs'){& $node --check $f;if($LASTEXITCODE){throw $f}}
+@'
+import assert from 'node:assert/strict'
+import {neonOptions} from './packages/db/neon.mjs'
+import {readFileSync} from 'node:fs'
+import tls from 'node:tls'
+const src=readFileSync('tests/mcp/integration.mjs','utf8')
+assert(tls.getCACertificates('extra').length>0)
+console.log('Node',process.version,'CA roots loaded',tls.getCACertificates('extra').length)
+const part=src.slice(src.indexOf('const NEON_DIRECT_HOST ='),src.indexOf('assert.throws(() => settings({ NODE_ENV',src.indexOf('const NEON_DIRECT_HOST =')))
+assert(part.includes('owner.ssl.servername') && part.includes('neondb_owner'))
+Function('assert','neonOptions',part)(assert,neonOptions)
+console.log('PASS isolated Neon assertions from tests/mcp/integration.mjs')
+'@ | & $node --input-type=module
+if($LASTEXITCODE){throw 'Regression failed'}
+@'
+import assert from 'node:assert/strict'
+import pg from 'pg'
+import {migrations} from './packages/db/dist/migrate.js'
+import {stage} from './packages/db/dist/seed.js'
+const digest=stage().source_digest
+delete process.env.NEON_POOL_URL
+const host='ep-test.ap-southeast-1.aws.neon.tech'
+process.env.NEON_DIRECT_HOST=host
+process.env.NEON_DIRECT_URL='postgresql://twiggy_genie_owner:example@'+host+'/twiggy_genie'
+for(const scenario of ['tls','identity','occupied','drift','missing seed','first','repeat']){
+ const repeat=['repeat','drift','missing seed'].includes(scenario)
+ process.env.TWIGGY_BOOTSTRAP=repeat?'repeat-7b':'approved-7b'
+ let n=0,closed=false
+ pg.Pool=class {
+  on(){}
+  async connect(){return {connection:{stream:{encrypted:true,authorized:scenario!=='tls'}},release(){},query:async sql=>{
+    if(sql.includes('current_database'))return {rows:[{ok:scenario!=='identity',empty:!repeat&&scenario!=='occupied'}]}
+    if(sql.includes('pg_advisory'))n++
+    if(sql.includes('SELECT version'))return {rows:repeat?history():[]}
+    if(sql.includes('LOCK TABLE'))throw Error('synthetic stop before seed')
+    return {rows:[]}
+  }}}
+  async query(sql){return {rows:sql.includes('source_digest')?(scenario==='missing seed'?[]:[{source_digest:digest}]):scenario==='drift'?[]:history()}}
+  async end(){closed=true}
+ }
+ function history(){return migrations.map(m=>({version:String(m.folderMillis),digest:m.hash}))}
+ let message=''
+ const log=console.log,err=console.error
+ try{
+ console.log=()=>{}
+ console.error=(...args)=>{message=args[1]}
+ await import('./scripts/hosted-bootstrap.mjs?case='+encodeURIComponent(scenario))
+ }finally{console.log=log;console.error=err}
+ const good=['first','repeat'].includes(scenario)
+ assert.equal(process.exitCode,1)
+ process.exitCode=0
+ assert.equal(message,good?'seed':'target')
+ assert.equal(n,good?1:0)
+ assert(closed)
+ console.log('PASS mock',scenario,good?'reached synthetic seed stop':'blocked before migration')
+}
+'@ | & $node --input-type=module
+if($LASTEXITCODE){throw 'Mock failed'}
+Results
+Node v24.24.0 CA roots loaded 113
+PASS isolated Neon assertions from tests/mcp/integration.mjs
+PASS mock tls blocked before migration
+PASS mock identity blocked before migration
+PASS mock occupied blocked before migration
+PASS mock drift blocked before migration
+PASS mock missing seed blocked before migration
+PASS mock first reached synthetic seed stop
+PASS mock repeat reached synthetic seed stop
+Exit 0. Step 3 PowerShell parsed successfully. Hosted bootstrap not run.
+## Step 3 · PARTIAL · hosted seed outcome unknown
+
+Owner transcript from the one authorized first run on production:
+
+    Migrations applied 6
+    Hosted bootstrap failed at seed Do not retry or reset.
+    Exit code 1
+    Stop. Do not retry or reset.
+
+The first line follows migration COMMIT and a separate six-version and digest comparison. This is strong evidence of committed migrations at that time. Current hosted schema, rows, history and transaction state await independent observation. No hosted retry, role creation or recovery performed.
+
+The old catch discarded the exception. Seed includes a second source validation, BEGIN, settings, locks, history, 120 restaurants, twelve batches of 250 dishes, seed history, exact readback comparisons, COMMIT and post-commit assertions. Rollback is attempted on transaction errors, with client discard if rollback fails. A lost commit response or later assertion could leave committed data. No SQLSTATE survived the original catch. Possible causes include permission or constraint errors, readback differences in numeric/time/array values, a lock wait (2 s), statement timeout (9 s), idle transaction expiry (10 s), client query timeout (12 s), or connection interruption. None is established.
+
+The new operation markers and allowlisted error summary follow nested causes without printing raw SQL, parameters, messages or server details. No business data, migrations, timeout settings or grants changed.
+
+### Only next owner action
+
+From the project root in a fresh Windows PowerShell 7 session run:
+
+    pwsh -NoProfile -File .\scripts\hosted-inspect.ps1
+
+Use only the verified direct endpoint for twiggy-genie-staging / production. The [wrapper](../scripts/hosted-inspect.ps1) uses masked host and password prompts and the verified CA bundle. [SQL](../scripts/hosted-inspect.sql) uses one read-only repeatable-read transaction with explicit rollback. It compares actual history to six pinned hashes, redacts unexpected digests, checks table inventory, owner, privileges, constraint counts and relationships, and excludes its own session. Activity is a snapshot with visibility limits. A missing table may stop later checks. STOP_WRONG_TARGET overrides exit status. Keep connection errors private.
+
+### Recovery decision · no execution authorized
+
+Six exact history matches, expected owned schema, no competing transactions and zero restaurants, dishes and seed runs are prerequisites for proposing a seed-only operation. Recheck target and TLS, source pins and digest, lock history and catalogue, recheck all preconditions inside the transaction before inserts, verify all rows and history before commit and independently after commit. Require fresh explicit authorization. Proposed command name only: node scripts/hosted-seed-recovery.mjs (not implemented or runnable pending results). Never use initial or repeat mode for recovery. If counts are complete, independently verify existing data instead of writing. Stop on any mixed state, unknown visibility, history drift or unexpected schema. No automatic reset.
+
+### Local reproduction
+
+PostgreSQL 18.4 failed to bind loopback 55439 twice (permission denied). A temporary 45439 launch ended with its shell. The local server completed startup recovery on the next launch. In one session a disposable test database passed six migrations, wrong-target rejection and the inspection SQL with local identity substitutions. Injecting a local D1501 check produced SQLSTATE 23514 at insert-dishes-7 with zero rows in all three tables after rollback. Removing only that test constraint allowed 120/3000/1, zero duplicates, orphans and bad menus, expected digest and unchanged repeat. Disposable test database removed and local server stopped. No spontaneous failure reproduced. Hosted PostgreSQL 18.7 remains untested by this inspection.
+Local build node node_modules/typescript/bin/tsc -p packages/db/tsconfig.json PASS. node --check scripts/hosted-bootstrap.mjs PASS. PowerShell parser and synthetic nested error redaction PASS. Local SQL inventory 20 tables, foreign owners 0, invalid constraints 0. PK/FK/unique/check counts dishes 1/1/1/15, restaurants 1/0/0/14, seed_runs 1/0/1/4, twiggy_migrations 1/0/0/0.
+
+Owner inspection launch blocked before SQL because pwsh was unavailable in the owner's terminal. Windows PowerShell 5.1.26100.10248 verified at C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe. Codex has private bundled pwsh 7.6.9. PostgreSQL 18.4 client verified at C:\Program Files\PostgreSQL\18\bin\psql.exe. Existing CA bundle present. No installation or policy change.
+5.1 wrapper parses. Mocked input and client tests passed for exit 0, 2 and 3, pooled and malformed endpoint rejection and environment cleanup. Host uses AsSecureString and process PGHOST, password via psql -W. SQL unchanged. Interactive prompts and hosted results await owner. No remote attempt.
+### Hosted read-only inspection · PASS (owner supplied)
+
+Windows PowerShell 5.1, twiggy-genie-staging / production / twiggy_genie, direct owner twiggy_genie_owner, PostgreSQL 18.7, read-only on, transaction_timeout 0, UTF8, GMT, ISO MDY. Other active, idle-in-transaction, other transactions and unknown states all 0. Twenty expected tables, zero missing, extra or foreign owned. Migration versions 1790000000000 through 1790000000005 all matched their original SHA-256 pins. All four inspected tables owned, selectable and insertable. Invalid constraints 0. Dish-to-restaurant FK present.
+
+Restaurants 0, dishes 0, seeds 0, digest rows 0, duplicate restaurants/dishes/seeds 0, orphans 0, wrong menu sizes 0. ROLLBACK, exit 0. This confirms six committed migrations and no residual catalogue data at inspection. It cannot reconstruct the original exception. The original failure remains unexplained. No timeout, permission or constraint cause established.
+
+### Authorized recovery · ONE owner execution pending
+
+From the workspace root in fresh Windows PowerShell 5.1, close any other database clients, confirm Free project twiggy-genie-staging, branch production, database twiggy_genie, role twiggy_genie_owner and pooling OFF. Compare the direct hostname with the previously verified endpoint independently. PostgreSQL identity cannot attest a dashboard project name. Run once:
+
+    & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -File .\scripts\hosted-seed-recovery.ps1
+
+Use masked prompts for the verified direct host and complete direct owner URL without shell syntax. Enter SEED-ONCE only for this attempt. The PowerShell wrapper uses isolated Node 24.24.0 and the existing Mozilla CA bundle. It restores NODE_EXTRA_CA_CERTS and removes temporary connection settings on exit. Never return credentials, endpoint, command screenshots or raw exceptions.
+
+The CLI requires a separate authorization flag. It validates TLS and the pinned target, checks the original four catalogue files against baseline hashes, cross-checks CSV, stages the full digest, and compares both local journal and database history with six independent pins. It checks public table and column inventory, ownership, access, RLS, relevant constraint counts and FK, runtime role absence and conflicting sessions. It rechecks after acquiring the migration advisory lock and share-row-exclusive locks on history and all three seed tables. All three counts must be zero. The existing seed logic inserts and compares all rows, then aggregate checks verify unique IDs, relationships, menu sizes, counts and one matching seed record before commit. A fresh TLS connection repeats schema/history checks, aggregates and full readback in a read-only transaction. No migration execution, reset, role creation, automatic retry or Commerce limit change.
+
+Success requires exit 0, fresh read-only PASS, 6 migrations unchanged, 120/3000/1, zero duplicates/orphans/bad menus and digest e3736b4defb1f7a7f338034c77b166d070fd3594f737790c1c356a5a95d5eba6. On any failure or ambiguous exit, including commit or post-commit errors, stop immediately. A fresh inspection is required before considering further action. The guard is per invocation and rejects a populated catalogue. It cannot consume a durable attempt token on rollback. Do not launch twice.
+
+### Recovery tests · local only
+
+Local PostgreSQL 18.4, temporary TLS listener 127.0.0.1:45439, GMT, disposable cluster with a non-superuser database owner. Test setup alone installed the schema in the empty local fixture. Test certificate creation initially failed under sandbox OpenSSL restrictions. The approved local test outside the sandbox exposed an unclassified failure during partial-state rejection. Replacing the boolean empty check with exact integer counts made the rejection explicit. Regression output is in the verification log. The injected local SQLSTATE 23514 is a test control, not evidence of the hosted root cause. Windows PowerShell 5.1 cancellation and malformed synthetic input both cleared credentials. No live recovery has been executed.
+node node_modules/typescript/bin/tsc -p packages/db/tsconfig.json exit 0
+& .\probes\phase-1\node_modules\node-win-x64\bin\node.exe tests/fixtures/catalogue/recovery.mjs
+PASS wrong login and database
+PASS wrong and pooled endpoint
+PASS history drift and partial state rejected
+{"phase":"transaction","operation":"insert-dishes-7","reason":"check violation","sqlstate":"23514"}
+PASS injected failure rolled back all three tables, redaction
+PASS TLS seed-only, full comparison before commit and fresh connection after commit, 120/3000/1, no duplicates or orphans
+PASS second recovery rejected, history unchanged, ordinary seed unchanged e3736b4defb1f7a7f338034c77b166d070fd3594f737790c1c356a5a95d5eba6
+
+Exit 0. Disposable test fixture stopped and removed.
+PowerShell 5.1 synthetic prompts and real Node guard, no live connection
+PASS CANCEL synthetic guard and cleanup
+PASS SEED-ONCE malformed credential guard and cleanup
+Unguarded CLI rejected exit 1.
+### Hosted recovery and fresh post-commit check · PASS
+
+Owner-reported actual execution on the dedicated Free project, production branch:
+
+    PASS seed-only recovery and fresh read-only verification
+    Migrations unchanged 6 | restaurants 120 | dishes 3000 | seeds 1
+    Duplicates 0 | orphans 0 | incorrect menus 0
+    Source digest e3736b4defb1f7a7f338034c77b166d070fd3594f737790c1c356a5a95d5eba6
+    Exit code 0
+    PowerShell LASTEXITCODE 0
+
+The one recovery attempt is complete. Do not run it again. Original failure cause unknown.
+
+## Step 4 · Hosted repeat pending
+
+The original repeat-7b wrapper still enters migrate(), including CREATE TABLE IF NOT EXISTS. Use the existing seed unchanged branch in verify-existing mode instead. PostgreSQL enforces read-only transactions. Missing history fails before inserts. The verified catalogue checks are now shared with recovery. Two separate TLS clients compare all six pinned versions and hashes, owner and schema, every staged catalogue field, totals, digest and relationships, ending both snapshots with ROLLBACK. This checks the actual unchanged branch without replaying migration DDL or a write-capable bootstrap.
+
+From the project root use Windows PowerShell 5.1 and the verified direct host and owner URL at the two masked prompts. Close other database clients first. Confirm twiggy-genie-staging / production / twiggy_genie / twiggy_genie_owner, pooling OFF.
+
+    & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -File .\scripts\hosted-repeat.ps1
+
+Require exit 0, six matches, zero migrations, unchanged 120/3000, one seed, zero duplicates, orphans and incorrect menu sizes, and the digest above. Return only sanitized results. Stop on failure.
+
+Local verification only. TypeScript build passed. Windows PowerShell 5.1 synthetic invalid input rejected with cleanup. Node 24.24.0 disposable PostgreSQL 18.4 TLS fixture:
+& .\probes\phase-1\node_modules\node-win-x64\bin\node.exe tests/fixtures/catalogue/recovery.mjs repeat-only
+PASS wrong login and database
+PASS wrong and pooled endpoint
+PASS empty rejected, normal fixture import, read-only unchanged and fresh full check, six versions and hashes unchanged
+PASS catalogue drift rejected
+Exit 0.
+
+## Steps 5–6 · Authorized, not run
+
+Wait for hosted Step 4 PASS before creating twiggy_runtime and applying reviewed grants. Then verify restricted permissions and prohibited operations, pooled TLS, identity, catalogue, reuse, forced reconnect, rollback, bounds, idle transaction cleanup and recovery after observed autosuspension. No Vercel or Phase 8.
+
+NEON HOSTED DATABASE VERIFICATION BLOCKED
+### Step 4 first hosted attempt · FAIL, diagnostic retest pending
+
+Owner returned {"phase":"repeat","operation":"identity","reason":"verification mismatch"} with process and PowerShell exit 1. No retry or mutation reported. This does not invalidate Step 3. The specific failed predicate cannot be recovered from the old aggregate result. The original seed failure is also unresolved.
+
+Reviewed hosted-repeat.ps1, hosted-repeat.mjs, hosted-catalogue-checks.mjs, hosted-seed-recovery.mjs, packages/db/neon.mjs and the local recovery fixture. The same shared identity query guarded recovery and its fresh read-only verification. Both fresh recovery verification and repeat use repeatable-read read-only, public then pg_catalog, and the same timeouts. Endpoint format, matching direct host (no pooler), credentials configuration, local source digest and migration file pins, socket encryption and certificate authorization, BEGIN and SET LOCAL all preceded the reported assertion. Matching user-entered endpoints cannot prove the dashboard project or branch. The failing attempt did not reach schema inventory, permissions, constraint checks, hosted hash comparison, seed history or catalogue comparison.
+
+Previously strict equality expected one object with db and login strings and safe Boolean true. Now fixed labels identify each required condition. db = twiggy_genie, login = twiggy_genie_owner, session_matches = current_user equals session_user, database_owner = database owned by current_user, public_schema = current schema public, postgres_18 = major 18, non_superuser = is_superuser off, runtime_absent = twiggy_runtime absent. For other client backends in this database excluding the current PID, other_states_visible requires no null state, other_clients_idle requires no known non-idle state and no_other_transactions requires no transaction start. These three jointly retain the original exclusion. A hidden state or competing session is possible, not established. New read_only explicitly requires on for both repeat snapshots. Recovery write transactions retain their existing behavior. Wrong cardinality or shape and type mismatches now have dedicated labels. Output contains fixed failed predicate names only. No bypass, timeout or privilege changes.
+
+Local evidence only. Isolated Node 24.24.0 ran tests/fixtures/catalogue/identity.mjs, exit 0. Twelve false conditions and twelve type mismatches, missing/extra rows, unexpected shape, combined failure redaction and connection discard passed. PostgreSQL 18.4 loopback read-only tests against postgres on temporary port 45439 reported db, login, non_superuser for the local test login. A second idle-in-transaction client additionally failed other_clients_idle and no_other_transactions. Both cleared after peer rollback. Cluster stopped. Windows PowerShell 5.1 synthetic invalid URL rejected with cleanup. No migrations, ingestion, recovery or role creation run.
+
+Retest once with the Windows PowerShell command above. Do not run the historical fixture command, bootstrap or recovery. Return only the sanitized JSON including failed labels and exit status or the normal PASS summary. Even if the retest passes, it cannot establish the earlier cause. Step 5 remains blocked until Step 4 passes.
+### Step 4 second owner attempt · FAIL before connection
+
+{"phase":"configuration","operation":"direct-tls","reason":"unclassified failure"}
+Exit 1, PowerShell LASTEXITCODE 1. No hosted retest performed by the assistant. Step 3 remains PASS.
+
+The earlier identity mismatch happened after connection. The second label covered runtime checks, URL parsing and lazy pool construction before checkRepeat entered source validation or called connect. A certificate handshake had not started. The endpoint validator discarded the reason for every parse or policy failure. Synthetic mismatched endpoints reproduced this exact output, which does not identify the actual input or establish the earlier identity cause.
+
+Compared the owner wrappers and Node paths. Both use PowerShell 5.1 SecureString prompts, BSTR clearing, process-only variables, isolated Node 24.24.0, the same Mozilla bundle, hostedPool(env,true), matching direct hostname, forced certificate verification, SNI and channel binding. Recovery has its own write authorization. No change to the prompts, limits or recovery logic. Configuration now labels runtime, environment, CA, TLS policy and endpoint validation separately. Endpoint errors give fixed field guidance, never raw inputs. Connection, socket and transaction initialization have separate stages. Independent repeat follows the recovery read-only check order: inspect, totals, every row, rollback, discard.
+
+Correction to earlier session policy: only in confirmed read-only repeat snapshots, other session state visibility, activity and transactions are advisory. Repeatable read provides a consistent snapshot per connection. Each snapshot must pass all identity, schema, migration, digest and record checks. All types are still checked. Write/recovery exclusion remains strict.
+
+Local only: isolated Node tests/fixtures/catalogue/identity.mjs exit 0 (mandatory predicates, type and shape errors, advisory vs strict modes, redaction, cleanup and 11 invalid input cases). Initial test fixture replaced the username instead of database path, corrected and rerun. Existing isolated direct and pooled config assertions passed. Windows PowerShell 5.1 synthetic masked prompts and real Node returned endpoint-options / URL hostname differs from the verified endpoint, exit 1 as intended, cleanup passed. No remote operations, migrations or seed runs.
+
+Next: use the same hosted-repeat.ps1 command above once, with the bare verified host followed by the complete direct URL from the same selection. No quotes or psql prefix. Return only sanitized summary or diagnostic and exit code. Step 4 pending. No runtime role or pooled verification until PASS.
+### Step 4 · PASS on corrected hosted retest
+
+Owner-reported terminal evidence, twiggy-genie-staging / production / twiggy_genie:
+
+    PASS read-only repeat and independent full catalogue verification
+    Migration hashes matched 6 | migrations applied 0
+    Seed verified 120 3000 unchanged | seeds 1
+    Duplicates 0 | orphans 0 | incorrect menus 0
+    Source digest e3736b4defb1f7a7f338034c77b166d070fd3594f737790c1c356a5a95d5eba6
+    Exit code 0
+    PowerShell LASTEXITCODE 0
+
+This supersedes the historical pending statuses above. Earlier failures remain recorded. Neither the original seed exception nor the earlier repeat failures have a proven cause. No migrations or catalogue ingestion repeated.
+
+## Step 5 · Authorized, awaiting owner execution
+
+Use fresh Windows PowerShell 5.1 at project root. Confirm Neon Free, AWS Singapore, production branch, dedicated database, owner twiggy_genie_owner, pooling off. Use the previously verified direct hostname. Save a new random password locally for twiggy_runtime. Do not use the Neon dashboard create-role button.
+
+    & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -File .\scripts\hosted-inspect.ps1 -CreateRuntime
+
+The original inspection remains read-only without this explicit switch. Confirm CREATE-RUNTIME, supply the owner password at the psql prompt, then the new runtime password twice at the hidden password prompts. Never paste a URL, password or screenshot into chat. Requires direct owner CREATEROLE, no existing runtime role and expected staging data. The operator privately checks project and branch because the SQL identity alone cannot establish them. Windows uses existing psql 18.4, verify-full and Mozilla CA. No password is supplied as SQL text by the operator. See [psql password handling](https://www.postgresql.org/docs/18/app-psql.html) and [Neon roles](https://neon.com/docs/manage/roles).
+
+One psql transaction creates NOLOGIN, applies the unchanged hash-pinned runtime-grants.sql statements (outer BEGIN/COMMIT replaced by psql -1), sets the password with \password, enables LOGIN and checks restricted flags, memberships and representative effective rights. The reviewed file revokes PUBLIC database CREATE/TEMP and public schema CREATE in this dedicated database. It grants updated_at on catalogue tables for locking reads. This is a real narrow write permission. No application service may use owner credentials. Require twiggy_runtime|t|f|f|f|f|f|f|0, commit PASS and exit 0. Stop on failure or uncertain commit. Never retry without checking state.
+
+Local evidence only: PowerShell 5.1 mocked both modes and exit 0/3 cleanup. PostgreSQL 18.4 loopback rejected a wrong owner/target. A transaction using a unique test role, isolated empty fixture tables and adapted identifiers passed effective privilege checks, returned 42501 for persistent DDL, price and restaurant name writes and ciphertext read, then rolled back. No migrations or ingestion. Prior [restricted suite](phase-7b-restricted.txt) recorded nine denials and 774 restricted application transactions. Reviewed current auth, profile, cart, checkout, order, quote and rate-limit queries. Grants cover Commerce, not future agent conversation or ciphertext access. Hosted password assignment and grants not yet observed.
+
+## Step 6 · Authorized after Step 5, hosted checks NOT RUN
+
+Use only twiggy_runtime with pooling ON and the same verified direct host as the comparison anchor. The existing hosted-check.mjs now checks pooled TLS and login, immediate client reuse and replacement, nine denials with rollback protection, an isolated EVAL marker and rollback, two clients, 2-second competing advisory lock timeout, unchanged six migration hashes, full stored catalogue and digest, and visible idle transactions. Local Node syntax and loopback two-client lock timeout 55P03 plus read-only transaction tests passed. No claim of hosted pooling or provider backend reuse. Repeat the pooled check after owner-observed autosuspension with no keepalive polling. Record first-query timing. No deployment or Phase 8.
+
+NEON HOSTED DATABASE VERIFICATION BLOCKED
+Step 5 · Control-plane rejection, read-only reconciliation required
+
+Owner execution printed ALTER ROLE and DO followed by:
+
+    rolname|rolcanlogin|rolinherit|rolsuper|rolcreatedb|rolcreaterole|rolreplication|rolbypassrls|memberships
+    twiggy_runtime|t|f|f|f|f|f|f|0
+    (1 row)
+    ERROR: Received HTTP code 400 from control plane: Neon only supports being given plaintext passwords
+    Exit code 3
+
+These were in-transaction results, not proof of commit. No hosted retry or inspection reported. The former -CreateRuntime path used psql password encryption, incompatible with this Neon control-plane response. It has been removed. Do not reuse the attempted runtime password. Step 4 remains PASS. Earlier seed root cause unknown.
+
+**Only current action** · Run from the workspace root in Windows PowerShell 5.1 with no switches. Select twiggy-genie-staging / production / twiggy_genie / twiggy_genie_owner, pooling off. Verify the direct host privately.
+
+    & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -File .\scripts\hosted-inspect.ps1
+
+The read-only transaction checks all six hashes, catalogue counts, menu sizes, duplicates, relationships, seed history and digest. The last section checks PUBLIC database/schema rights, role flags, sessions, ownership, membership direction, effective access and direct public-schema table and column grants. No password field or raw session details. Review any drift, unfamiliar memberships, unexpected rights or active sessions before proceeding. Absence establishes current role state. Without a prior PUBLIC ACL snapshot a historical rollback of every individual ACL cannot be inferred from role absence alone. An owner ADMIN grant on the runtime role is distinct from runtime membership in an administrative role.
+
+**Gated procedure after result review** · [Neon restricted role procedure](https://neon.com/docs/manage/roles#create-a-restricted-role-without-exposing-its-password). Do not run the later modes together.
+
+1. Only if absent, prepare the SQL role with -PrepareRuntime. For an existing role, inspect its grants and provenance first. -RecoverRuntime is limited to the existing, owner-administered, unprivileged role with no unexpected members, ownership or sessions. Stop on unexpected state. No DROP or dashboard role creation. Both paths keep or set NOLOGIN and use 32 random bytes encoded as a disposable hex password. A small psql input file runtime-temporary.sql uses a process variable and quoted literal so the generated value is absent from argv and files. The disposable value can appear in provider SQL statistics. It must never be used for a connection. The permanent value never enters this SQL. The unchanged runtime-grants.sql is hash checked. Role changes and grants commit together, then read-only inspection runs after COMMIT. Require runtime_exists true, login and elevation flags false, zero runtime memberships and the expected grants. Stop on errors even if a row printed.
+2. Only after confirmed commit and NOLOGIN, open Neon Console, select twiggy-genie-staging and production, Postgres database > Roles > twiggy_runtime menu > Reset password > Reset. Save the generated value privately. Never select the owner. Wait until the asynchronous apply_config operation completes. Do not infer completion from the modal alone.
+3. Only after confirming application of the reset, use -EnableAfterRotation with explicit RUNTIME-RESET-APPLIED confirmation. This is owner attestation, not automatic control-plane detection. It checks NOLOGIN and restricted rights before LOGIN, checks again before commit and reads back role and grants after commit. Verify actual authentication only with the new credential in Step 6. No permanent password in SQL.
+4. Local evidence only. Windows PowerShell 5.1 mocked psql invocations for inspection, prepare, recovery and enable with exit 0 and 3 verified cleanup and no disposable secret in arguments. PostgreSQL 18.4 loopback with synthetic identifiers and empty fixture tables passed wrong-database rejection, absent/present role inspection, psql disposable NOLOGIN create and recovery, 47 fixture grant rows, simulated post-rotation attribute checks, four 42501 denials and rollback cleanup. No disposable secret printed in that test. No Neon commit, dashboard reset or hosted login tested. No migrations or ingestion repeated.
+Step 5A PASS · owner-reported hosted inspection after exit 3
+
+twiggy-genie-staging / production / twiggy_genie. runtime_exists=f. Zero role, membership and runtime grant rows. PUBLIC temp=t, database create=f, public schema create=f. No other active, idle or unknown transactions. Tables 20/20, foreign owners 0. All six migration versions and hashes matched. Restaurants 120, dishes 3000, seeds 1. Duplicates, orphans and incorrect menus all 0. Source digest e3736b4defb1f7a7f338034c77b166d070fd3594f737790c1c356a5a95d5eba6, counts_match=t. Read-only ROLLBACK and exit 0. Failed creation left no runtime role. No existing role to recover.
+
+Step 5B pending · Fresh NOLOGIN provisioning only. The reviewed runtime-grants.sql hash matches the wrapper pin. Windows PowerShell 5.1 at project root, verified direct owner host, pooling off:
+
+    & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -File .\scripts\hosted-inspect.ps1 -PrepareRuntime
+
+Confirm PREPARE-NOLOGIN. Enter only the existing owner password at the hidden password prompt. The script supplies a disposable password internally. Require COMMIT followed by the read-only inspection with runtime_exists=t, public_temp=f, both public create flags false, all runtime role flags false and zero inbound memberships. Review the grants, direction of any creator membership, unchanged migration/catalogue checks, final ROLLBACK and exit 0. Stop on errors or uncertain outcome. Dashboard rotation, LOGIN and pooled tests await verification. Never rerun the failed creation method.
+Hosted NOLOGIN provisioning and dashboard password rotation · PASS (owner evidence)
+
+The owner confirmed CREATE ROLE, application of the reviewed grants and COMMIT on twiggy-genie-staging / production / twiggy_genie. Post-commit inspection returned runtime_exists=t, rolcanlogin=f, rolinherit=f, rolsuper=f, rolcreatedb=f, rolcreaterole=f, rolreplication=f, rolbypassrls=f. Runtime memberships 0, owner admin membership 1 in the expected reverse direction, sessions 0, owned objects 0. CONNECT and schema USAGE true. Database CREATE/TEMP, schema CREATE and PUBLIC TEMP/database CREATE/schema CREATE false. Direct grant rows 47, none grantable. All six hashes matched, restaurants 120, dishes 3000, seeds 1, duplicates/orphans/incorrect menu sizes 0, expected digest e3736b4defb1f7a7f338034c77b166d070fd3594f737790c1c356a5a95d5eba6 matched. Read-only ROLLBACK and exit 0. The owner reset only twiggy_runtime in Neon Console and confirmed completion of the rotation operation. No credentials recorded. This supersedes the prior pending statuses. The earlier failures remain historical evidence.
+
+Current action · Activate the existing restricted role once. No password generation or grant replay. In Windows PowerShell 5.1 at the project root:
+
+    & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -File .\scripts\hosted-inspect.ps1 -EnableAfterRotation
+
+Use the verified direct hostname (pooling off), type RUNTIME-RESET-APPLIED and enter the existing owner password at the hidden psql prompt. Expect the pre-check NOLOGIN row, ALTER ROLE, LOGIN row and COMMIT. Post-commit inspection must show only rolcanlogin changing to true, the same 47 non-grantable rows, expected catalogue and migration evidence, final read-only ROLLBACK and exit 0. Stop on any error or uncertain commit. This action does not authenticate the runtime password. Step 6 must confirm actual authentication and effective permissions through the restricted pooled connection, then recovery after observed suspension.
+Step 5 · PASS, owner-reported hosted activation
+
+Dedicated staging production branch, database twiggy_genie. ALTER ROLE and COMMIT succeeded. runtime_exists=t, rolcanlogin=t. rolinherit, rolsuper, rolcreatedb, rolcreaterole, rolreplication and rolbypassrls all false. Runtime memberships 0, owner admin membership 1 in the expected direction, runtime sessions 0 and owned objects 0. CONNECT and schema USAGE true. Database CREATE and TEMP, schema CREATE, PUBLIC TEMP, PUBLIC database CREATE and PUBLIC schema CREATE false. All 47 direct grant rows non-grantable. Six migration hashes matched. Restaurants 120, dishes 3000, seeds 1, duplicates/orphans/incorrect menus 0. Digest e3736b4defb1f7a7f338034c77b166d070fd3594f737790c1c356a5a95d5eba6 matched. Post-commit read-only ROLLBACK, exit 0. No further owner actions required. Runtime authentication remains a separate gate.
+
+Step 6 · Owner execution pending, no hosted pooled result yet
+
+In Windows PowerShell 5.1 at the project root run the existing wrapper with -Pooled. Without the switch it selects the historical direct repeat, so keep the switch.
+
+    & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -File .\scripts\hosted-repeat.ps1 -Pooled
+
+Select twiggy-genie-staging / production / twiggy_genie / twiggy_runtime with pooling ON. Enter the previously verified direct hostname as a comparison anchor only, the matching pooled hostname, and the raw rotated runtime password at the three masked prompts. The temporary URL is constructed locally. No direct connection, owner credentials or durable credential file. Use the existing Node 24.24.0 and Mozilla CA bundle. Require all PASS lines and exit 0. After a successful run, allow the compute to suspend, observe actual suspension in Neon Console and repeat once with no intervening queries. Record both first-query times, status transition and exit codes. Time alone cannot prove suspension. See [Neon scale to zero](https://neon.com/docs/introduction/scale-to-zero). Stop on failure. No Vercel authorization.
+
+Local-only targeted evidence: Windows PowerShell 5.1 masked input simulation used isolated Node and actual option parsing with reserved password characters. Both exit 0 and 1 paths cleared settings. Mismatched pooled hostname rejected. Node syntax passed. Existing checker now expands the reviewed grants into 61 privilege tests over 47 scopes and tests CONNECT and USAGE. Read-only local PostgreSQL syntax and negative control rejected grant-capable access. No hosted authentication, pooling, denials or autosuspension checks claimed.
+
+Owner execution 1
+PASS pooled TLS, identity and counts. First connection plus query ms 2089
+PASS required effective permissions across 47 non-grantable scopes
+PASS client reuse and forced reconnect
+PASS nine runtime denials (42501)
+PASS two-client bound, lock timeout (55P03), isolated write and rollback
+PASS six hashes, full catalogue, digest, no visible idle runtime transactions
+Exit code 0
+
+Owner execution 2
+PASS pooled TLS, identity and counts. First connection plus query ms 1449
+PASS required effective permissions across 47 non-grantable scopes
+PASS client reuse and forced reconnect
+PASS nine runtime denials (42501)
+PASS two-client bound, lock timeout (55P03), isolated write and rollback
+PASS six hashes, full catalogue, digest, no visible idle runtime transactions
+Exit code 0
+
+## Hosted Neon acceptance · pooled runs PASS, recovery after suspension unconfirmed
+
+Owner-supplied terminal evidence from twiggy-genie-staging / production / twiggy_genie, Neon Free PostgreSQL 18.7 in AWS Singapore. The verified login is twiggy_runtime. No administrative credential was used by the runtime checker.
+
+| Gate | Run 1 | Run 2 |
+|---|---:|---:|
+| First connection plus query | 2,089 ms | 1,449 ms |
+| Pooled authentication, verified TLS and hostname, identity and counts | PASS | PASS |
+| Effective permissions over 47 non-grantable scopes | PASS | PASS |
+| Client reuse and forced reconnect | PASS | PASS |
+| Nine denied operations (42501) | PASS | PASS |
+| Two-client limit, lock timeout (55P03), isolated marker write, rollback and absence of marker | PASS | PASS |
+| Six hashes, full catalogue, digest and no visible idle runtime transactions | PASS | PASS |
+| Exit | 0 | 0 |
+
+Steps 1–5 remain accepted. Six ordered migrations matched. The unchanged seed and independent comparisons verified 120 restaurants, 3,000 dishes, 25 per restaurant, one seed, zero duplicates or orphans, and source digest e3736b4defb1f7a7f338034c77b166d070fd3594f737790c1c356a5a95d5eba6. The two-client bound applies per process pool. Client reuse does not establish reuse of any particular provider backend. Idle transaction evidence is a snapshot. The initial seed exception remains unresolved.
+
+Only the observed autosuspension gate is open for Neon. The owner confirmed multiple endpoint-inactive periods in Neon Postgres Metrics but did not record the transition immediately before run 2. No particular timestamp format is required. If the owner can establish that the second run was the first access following suspension using the existing timeline, accept it without rerunning. Neither timing alone nor unrelated inactive periods prove that sequence. If inconclusive, let the compute suspend without polling, confirm suspension in the Console, then run the existing -Pooled check once and record the transition, timing, result and exit. Do not rerun setup or ingestion. See [Neon scale to zero](https://neon.com/docs/introduction/scale-to-zero).
+
+If a single observed wake run is needed, use Windows PowerShell 5.1 at the root with the same masked inputs (direct hostname only as reference, matching pooled hostname and rotated twiggy_runtime password only):
+
+    & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -File .\scripts\hosted-repeat.ps1 -Pooled
+
+## Targeted Vercel readiness · local audit only
+
+No Vercel login, link, project creation, deployment or external endpoint test was performed. No new dependency installation. Existing Phase 7B gates and approval boundaries remain in force.
+
+- [Hobby terms §4](https://vercel.com/legal/terms) permit personal or non-commercial use. The owner describes an individual India AI Open entry for learning, evaluation, portfolio and potential hiring, with simulated ordering, no revenue, payments, delivery or commercial customers. This appears consistent with personal use. This is an assessment, not a provider ruling or blanket hackathon exemption. Reassess any move to paid client or commercial service. Do not upgrade. Review the Hobby content settings under the terms before sharing project material.
+- [Hobby allowances](https://vercel.com/docs/plans/hobby) match the earlier snapshot for the main counters. Estimated remaining at that snapshot only: 1,000,000 invocations, 4 CPU-hours, 360 GB-hours Fluid memory, 999,179 CDN requests, about 99.984 GB fast data transfer and 9.992 GB origin transfer (decimal). Earlier displayed build time remaining 99 h 59 min 15 s. Function duration was a separate 100 GB-hour counter. Current rolling balances cannot be inferred from that snapshot. Before approval read Usage in the correct personal Hobby scope, record window, plan and remaining counters above plus build limits and storage. Exclude Daemon usage. Apply §16 stop points.
+- [Region list](https://vercel.com/docs/regions) identifies sin1 as Singapore and [Functions region configuration](https://vercel.com/docs/functions/configuring-functions/region) allows one Hobby region. The config requests only sin1. Actual project selector and placement remain unverified. [Node 24.x](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions) is supported. Explicitly select it. The configured 30 seconds fits the [function limits](https://vercel.com/docs/functions/limitations). Preserve the shorter stream windows and verify public cleanup.
+- Verified all original manifests before edits. The revised Neon URL validator is included. The new disposable-password SQL helper was absent from the allowlist and is now explicitly excluded in .vercelignore. Local isolated Node 24.24.0 staging check produced 59 unique files, 263,765 bytes. All copied files matched the inventory and passed the existing secret-pattern filter. SHA-256 of reports/phase-7b-upload.sha256 is DAD9294AA0B727D91EA6E0C302CE0CFDA5B6B5520D094FABB210EC110554A4BE. Removed only the temporary validation copy. No datasets, local database, operator scripts, runtime grant files, credentials, tests, probes or reports in that copy. Original Windows build evidence is historical.
+- Local function import, production settings and exact rewrite ordering passed. Synthetic restricted pool configuration passed. Owner, direct endpoint and disabled TLS options were rejected. No network connection was made. /api/eval/token remains POST with the existing schema and token-only response. /mcp routes before the SPA with bearer auth. External HTTPS path preservation, client negotiation, streaming, nested requests, deadlines, authorization forwarding and cleanup remain unverified until §15. No public URL is claimed.
+
+### Run 3 · Observed autosuspension recovery PASS
+
+Owner confirmed Neon Console → Postgres database → Computes, twiggy-genie-staging / production / Primary, SUSPENDED for 11 minutes before the third execution. Owner reports a screenshot captured before the run. The screenshot itself was not supplied for independent inspection. No manual restart. The existing restricted -Pooled check resumed the compute.
+
+    PASS pooled TLS, identity and counts. First connection plus query ms 1967
+    PASS required effective permissions across 47 non-grantable scopes
+    PASS client reuse and forced reconnect
+    PASS nine runtime denials (42501)
+    PASS two-client bound, lock timeout (55P03), isolated write and rollback
+    PASS six hashes, full catalogue, digest, no visible idle runtime transactions
+    Exit code 0
+
+Run 3 establishes the observation sequence independently of the first two runs. 1,967 ms includes connection establishment and the first query. No isolated wake-time measurement is claimed. All mandatory Neon database gates passed. No further Neon reruns required. Historical failures remain documented.
+
+NEON HOSTED DATABASE VERIFIED — READY FOR VERCEL CONFIGURATION
+Vercel local staging only: .twiggy/twiggy-review-qfsQWA, 59/59 hashes, 263765 bytes, pinned CLI 69.7.0. No Neon operations repeated.

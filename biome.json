@@ -1,0 +1,32 @@
+{
+  "files": {
+    "includes": [
+      "apps/**/src/**/*.ts",
+      "apps/web/src/**/*.jsx","apps/web/src/**/*.mjs","apps/web/src/**/*.css","tests/browser/**/*.js",
+      "packages/**/src/**/*.ts",
+      "packages/db/*.ts",
+      "tests/**/*.ts",
+      "tests/**/*.mjs",
+      "evals/**/*.ts",
+      "scripts/**/*.mjs",
+      "vitest.config.ts"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "asNeeded"
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true
+    }
+  }
+}

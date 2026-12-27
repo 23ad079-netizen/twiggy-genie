@@ -1,0 +1,46 @@
+{
+  "dir": "pgdata-0d2a46ae99ce",
+  "evidence": [
+    {
+      "name": "connection",
+      "value": "p1_probe"
+    },
+    {
+      "name": "parameter and commit",
+      "value": "7"
+    },
+    {
+      "name": "rollback",
+      "value": "7"
+    },
+    {
+      "name": "no dirty read",
+      "value": "7"
+    },
+    {
+      "name": "row lock timeout",
+      "value": true
+    },
+    {
+      "name": "writer exit",
+      "value": 0
+    },
+    {
+      "name": "retry after contention",
+      "value": "9"
+    },
+    {
+      "name": "outage detected",
+      "value": true
+    },
+    {
+      "name": "durable restart",
+      "value": "9"
+    },
+    "drizzle parameter passed",
+    "third borrower timed out",
+    "post-error reuse passed",
+    "idle eviction and reconnect passed"
+  ],
+  "exit": 0
+}

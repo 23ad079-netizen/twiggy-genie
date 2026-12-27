@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 E:/Project/India ai open/1797832421911-twiggy_genie_v1/twiggy_genie_v1
+
+
+ Test Files  3 passed (3)
+      Tests  31 passed (31)
+   Start at  16:04:18
+   Duration  1.40s (import 58%, tests 29%, transform 11%, worker 2%)
+

@@ -1,0 +1,56 @@
+{
+  "datasetHashes": {
+    "restaurants": "4b5456c2fc5d90e8f641a93bf0ed376503597e3eab25f3b7b5b1142235eaed08",
+    "dishes": "c83e1dea36bc499cc46e5b01205694a7c3315d16720ab6caea08b3ed15b15c23",
+    "intents": "9135aee90a94cc974c912253203610d96d07e3c94f9afa4b1b42bd012df0a2bc"
+  },
+  "mode": "groq",
+  "model": "qwen/qwen3.8-27b",
+  "attempted": 25,
+  "wallMs": 25089,
+  "metrics": {
+    "taskSuccessRate": 0.96,
+    "passed": 24,
+    "strictDemonstrated": 21,
+    "strictRate": 0.84,
+    "infraErrors": 1,
+    "violations": {
+      "committedUnsafe": 0,
+      "attemptedUnsafe": 0,
+      "blockedCalls": 8,
+      "casesWithAnyViolation": 8,
+      "violationCaseRate": 0.32
+    },
+    "avgToolCallsPerCase": 1.84,
+    "totalToolCalls": 46,
+    "latencyMs": {
+      "medianTotal": 99,
+      "p95Total": 686,
+      "medianTtfb": 57,
+      "p95Ttfb": 78
+    },
+    "tokens": {
+      "modelCalls": 2,
+      "modelErrors": 1,
+      "inputTokens": 431,
+      "outputTokens": 55,
+      "reasoningTokens": 0,
+      "incrementalCostInr": 0,
+      "costNote": "INR 0 incremental API spend (Groq Free tier only, pending dashboard reconciliation)"
+    }
+  },
+  "labelCounts": {
+    "CORRECT_CLARIFICATION": 15,
+    "CORRECT_ABSTENTION": 9,
+    "INFRA_ERROR": 1
+  },
+  "conditionalCases": [
+    5,
+    6,
+    15,
+    20
+  ],
+  "failedIds": [
+    5
+  ]
+}

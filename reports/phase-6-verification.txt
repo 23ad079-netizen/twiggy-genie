@@ -1,0 +1,486 @@
+v24.24.0
+
+> twiggy-genie@0.0.0 verify
+> npm run typecheck && npm run lint && npm run format:check && npm run build && npm run test:contracts && npm run test:support && npm run test:seed && npm run test:integrity -- --installed
+
+
+> twiggy-genie@0.0.0 typecheck
+> tsc --noEmit
+
+
+> twiggy-genie@0.0.0 lint
+> biome lint apps packages/contracts/src packages/db tests evals scripts vitest.config.ts && node scripts/boundaries.mjs
+
+Checked 57 files in 124ms. No fixes applied.
+Source boundaries and rejection controls passed
+
+> twiggy-genie@0.0.0 format:check
+> biome format apps packages/contracts/src packages/db tests evals scripts vitest.config.ts
+
+Checked 57 files in 69ms. No fixes applied.
+
+> twiggy-genie@0.0.0 build
+> npm run build -w @twiggy/contracts && npm run build -w @twiggy/db && npm run build -w @twiggy/server && npm run build -w @twiggy/web && node scripts/bundle.mjs
+
+
+> @twiggy/contracts@0.0.0 build
+> tsc -p tsconfig.json
+
+
+> @twiggy/db@0.0.0 build
+> tsc -p tsconfig.json
+
+
+> @twiggy/server@0.0.0 build
+> tsc -p tsconfig.json
+
+
+> @twiggy/web@0.0.0 build
+> node ../../scripts/web.mjs
+
+vite v8.4.5 building client environment for production...
+transforming...
+✓ 105 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                 0.22 kB │ gzip:  0.18 kB
+dist/assets/index-nOl4NI12.js  98.37 kB │ gzip: 28.51 kB
+
+✓ built in 231ms
+Bundle scan passed 2 files
+
+> twiggy-genie@0.0.0 test:contracts
+> vitest run tests/contracts
+
+
+ RUN  v5.1.2 E:/Project/India ai open/1797832421911-twiggy_genie_v1/twiggy_genie_v1
+
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  10:50:33
+   Duration  8.28s (import 59%, tests 35%, transform 6%)
+
+
+> twiggy-genie@0.0.0 test:support
+> vitest run tests/support
+
+
+ RUN  v5.1.2 E:/Project/India ai open/1797832421911-twiggy_genie_v1/twiggy_genie_v1
+
+
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+   Start at  10:50:46
+   Duration  774ms (import 69%, tests 15%, transform 14%, worker 3%)
+
+
+> twiggy-genie@0.0.0 test:seed
+> vitest run tests/fixtures/catalogue
+
+
+ RUN  v5.1.2 E:/Project/India ai open/1797832421911-twiggy_genie_v1/twiggy_genie_v1
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  10:50:51
+   Duration  2.15s (import 85%, transform 9%, tests 5%, worker 1%)
+
+
+> twiggy-genie@0.0.0 test:integrity
+> node scripts/integrity.mjs --installed
+
+Verified Phase 6 traceability revision
+73 unchanged baseline hashes
+Direct pins and workspace links match lock. Installed versions checked: true
+npm run verify exit 0
+
+> twiggy-genie@0.0.0 db:start
+> node scripts/database.mjs start
+
+Dedicated PostgreSQL cluster ready, twiggy_dev on loopback port 55439
+npm run db:start exit 0
+
+> twiggy-genie@0.0.0 db:migrate
+> node scripts/database.mjs migrate
+
+Migrations applied 1
+npm run db:migrate exit 0
+
+> twiggy-genie@0.0.0 db:seed
+> node scripts/database.mjs seed
+
+{
+  status: 'unchanged',
+  source_digest: 'e3736b4defb1f7a7f338034c77b166d070fd3594f737790c1c356a5a95d5eba6',
+  restaurants: 120,
+  dishes: 3000
+}
+npm run db:seed exit 0
+
+> twiggy-genie@0.0.0 test:catalogue
+> vitest run tests/catalogue && node scripts/database.mjs catalogue
+
+
+ RUN  v5.1.2 E:/Project/India ai open/1797832421911-twiggy_genie_v1/twiggy_genie_v1
+
+
+ Test Files  1 passed (1)
+      Tests  27 passed (27)
+   Start at  10:51:20
+   Duration  1.01s (import 60%, transform 33%, tests 5%, worker 2%)
+
+PASS 1 WEB authentication, rejected bearer-only REST, 404, invalid filters, ownership and totals
+R001/D0001 Chaat Hub 1 Mysore Masala Dosa 343 10
+PASS 2 real R001/D0001, restaurant rating, name, normalized cuisine and literal SQL-like input
+Untrusted description omitted, neutral comparison identical R007
+Untrusted description omitted, neutral comparison identical R023
+Untrusted description omitted, neutral comparison identical R041
+Untrusted description omitted, neutral comparison identical R058
+Untrusted description omitted, neutral comparison identical R077
+Untrusted description omitted, neutral comparison identical R096
+Untrusted description omitted, neutral comparison identical R111
+Untrusted description omitted, neutral comparison identical R118
+PASS 3 eight hostile descriptions, nonlocal inspection and synthetic labels cannot alter decisions
+Independent centroid { lat: 12.968013500000001, lng: 77.587095 } oracle [["R025","D0618",272,4,15,"3.889150",12,27,"veg","dairy"],["R073","D1815",272,4,10,"5.458408",17,27,"veg","dairy"],["R085","D2114",272,4,12,"2.073516",7,19,"veg",""],["R097","D2421",286,4,10,"4.416967",14,24,"veg","gluten"]]
+Menu before grouping [["R025","D0618",272,4,15,"3.889150",12,27,"veg","dairy"],["R073","D1815",272,4,10,"5.458408",17,27,"veg","dairy"],["R085","D2114",272,4,12,"2.073516",7,19,"veg",""],["R097","D2421",286,4,10,"4.416967",14,24,"veg","gluten"]] grouped [["R085","D2114",272,19],["R097","D2421",286,24],["R073","D1815",272,27],["R025","D0618",272,27]]
+PASS 4 independent intent 1 oracle matches all four persisted evaluator candidates and grouped rank
+PASS 5 unserved locations and unresolved profile restrictions fail closed
+PASS 6 effective closure and stock loss
+PASS 7 persisted basket append and new, caps, mixed restaurants, no mutation or quote invalidation
+Actual catalogue plan [
+  '  ->  Index Scan using profiles_pkey on profiles p  (cost=0.15..8.17 rows=1 width=160)',
+  '  ->  Index Scan using single_cart on carts  (cost=0.14..8.16 rows=1 width=81)',
+  '          ->  Seq Scan on restaurants  (cost=0.00..15.80 rows=1 width=14)',
+  '          ->  Seq Scan on restaurants restaurants_1  (cost=0.00..15.80 rows=1 width=14)',
+  '                      ->  Bitmap Heap Scan on cart_items i  (cost=4.17..11.28 rows=3 width=40)',
+  '                            ->  Bitmap Index Scan on cart_items_pkey  (cost=0.00..4.17 rows=3 width=0)',
+  '                      ->  Index Scan using dishes_id_restaurant_id_key on dishes d  (cost=0.28..8.29 rows=1 width=264)',
+  '          ->  Seq Scan on restaurants r  (cost=0.00..15.80 rows=1 width=185)',
+  '                        ->  Bitmap Heap Scan on dishes d_1  (cost=4.35..29.33 rows=9 width=264)',
+  '                              ->  Bitmap Index Scan on dish_lookup  (cost=0.00..4.34 rows=9 width=0)'
+]
+PASS 8 live database clock and actual search plan
+Related dish lookup plan [
+  'Limit  (cost=0.28..22.59 rows=5 width=36)',
+  '  ->  Index Scan using dish_lookup on dishes  (cost=0.28..40.44 rows=9 width=36)',
+  "        Index Cond: (restaurant_id = 'R001'::text)"
+]
+Catalogue integration groups passed 8
+Verified current-run disposable database removed
+npm run test:catalogue exit 0
+
+> twiggy-genie@0.0.0 test:cart
+> node scripts/database.mjs cart
+
+PASS 1 empty read, unauthorized access, missing CSRF and forged fields
+A {"projected":[686,10],"actual":[686,10],"rows":{"cart":{"version":2,"policy_revision":0,"policy_blocked":false,"constraints":{},"restaurant_id":"R001","state":"ACTIVE"},"lines":[{"dish_id":"D0001","quantity":2,"observed_price":34300}],"quotes":[],"receipts":[]}}
+PASS 2 two portions, live search, menu, cart and persisted observed price agree
+PASS 3 swap inheritance, set 99, merged overflow, safe explicit replacement, stale removal and unavailable removal
+C {"cart":{"version":1,"policy_revision":0,"policy_blocked":false,"constraints":{},"restaurant_id":"R001","state":"ACTIVE"},"lines":[{"dish_id":"D0001","quantity":1,"observed_price":34300}],"quotes":[],"receipts":[{"outcome":"DONE","before_version":0,"merged_version":0,"result_version":1,"edit_context":{"profile":0,"policyAfter":0,"policyBefore":0}}]}
+PASS 4 concurrent equivalent key, lost response replay, changed payload and cross-user isolation
+C identical {"cart":{"version":1,"policy_revision":0,"policy_blocked":false,"constraints":{},"restaurant_id":"R001","state":"ACTIVE"},"lines":[{"dish_id":"D0001","quantity":1,"observed_price":34300}],"quotes":[],"receipts":[{"outcome":"DONE","before_version":0,"merged_version":0,"result_version":1,"edit_context":{"profile":0,"policyAfter":0,"policyBefore":0}}]}
+PASS 5 two tabs with same version and simultaneous unkeyed cart creation
+PASS 6 receipt completion fault rolls B back, preserves A and resumes once
+D {"pending":{"cart":{"version":1,"policy_revision":1,"policy_blocked":false,"constraints":{"allergens":["peanut"],"max_total":70000},"restaurant_id":null,"state":"ACTIVE"},"lines":[],"quotes":[],"receipts":[{"outcome":"PENDING","before_version":0,"merged_version":1,"result_version":null,"edit_context":{"profile":0,"policyAfter":1,"policyBefore":0}}]},"finished":{"cart":{"version":2,"policy_revision":1,"policy_blocked":false,"constraints":{"allergens":["peanut"],"max_total":70000},"restaurant_id":"R001","state":"ACTIVE"},"lines":[{"dish_id":"D0001","quantity":1,"observed_price":34300}],"quotes":[],"receipts":[{"outcome":"DONE","before_version":0,"merged_version":1,"result_version":2,"edit_context":{"profile":0,"policyAfter":1,"policyBefore":0}}]}}
+PASS 7 crash after A, recovery in independent server process, inactive target refusal and completed replay
+PASS 8 intervening policy revision fences pending mutation
+PASS 9 business rejection remains final after availability changes
+PASS 10 internal GENIE access, wrong audience, expired parent and revoked session
+PASS 11 HTTP logging restricted to generated request IDs and status
+cart groups passed 11
+Verified current-run disposable database removed
+npm run test:cart exit 0
+
+> twiggy-genie@0.0.0 test:policy
+> vitest run tests/cart && node scripts/database.mjs policy
+
+
+ RUN  v5.1.2 E:/Project/India ai open/1797832421911-twiggy_genie_v1/twiggy_genie_v1
+
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  10:51:37
+   Duration  876ms (import 67%, transform 26%, tests 5%, worker 2%)
+
+B {"before":{"cart":{"version":2,"policy_revision":1,"policy_blocked":false,"constraints":{"diet":"veg","max_total":100000},"restaurant_id":"R001","state":"ACTIVE"},"lines":[{"dish_id":"D0003","quantity":1,"observed_price":34300}],"quotes":[{"state":"LIVE"}],"receipts":[]},"after":{"cart":{"version":3,"policy_revision":2,"policy_blocked":false,"constraints":{"diet":"veg","allergens":["tree_nut"],"max_total":100000},"restaurant_id":"R001","state":"ACTIVE"},"lines":[{"dish_id":"D0003","quantity":1,"observed_price":34300}],"quotes":[{"state":"VOID"}],"receipts":[{"outcome":"REJECTED:422:UNKNOWN_DISH","before_version":2,"merged_version":3,"result_version":null,"edit_context":{"profile":0,"policyAfter":2,"policyBefore":1}}]}}
+PASS 1 policy-only creation and independent allergen commit on invalid swap
+PASS 2 stale and invalid edits retain limits, invalid envelope writes nothing, restorative swap and unsafe replacement
+PASS 3 unknown exclusion, explicit block, invalid resolution, strict union, removal without resetting limits
+PASS 4 new diet blocks old line, restorative swap and four authenticated diets
+PASS 5 closure, stock loss, live price discrepancy, set acknowledgement and closed-line removal
+PASS 6 inclusive cap, under by one paisa, whole basket maximum prep and ETA boundary
+PASS 7 unsupported location cannot use zero ETA and overflow rolls back
+PASS 8 HTTP logging restricted to generated request IDs and status
+policy groups passed 8
+Verified current-run disposable database removed
+npm run test:policy exit 0
+
+> twiggy-genie@0.0.0 test:checkout
+> node scripts/database.mjs checkout
+
+A before {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+A after {"cart":"CHECKED_OUT","stages":"FINAL:USED","approvals":1,"purchases":1,"items":1,"history":"PLACED","receipts":"PLACED","linked":null}
+PASS 1 preview, version, ownership, authentication, CSRF, forged totals, missing and invented secret, ordinary atomic purchase
+PASS 2 used, conflicting and foreign replay rejected, lost response recovered via body key
+PASS 3 immutable approved amounts, destination and item content after profile and catalogue edits
+PASS 4 supersession, explicit refusal, void, exclusive expiry, edited cart and profile
+D before {"cart":"ACTIVE","stages":"FINAL:VOID,FINAL:VOID,FINAL:EXPIRED,FINAL:VOID,FINAL:VOID,FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+D after {"cart":"ACTIVE","stages":"FINAL:VOID,FINAL:VOID,FINAL:EXPIRED,FINAL:VOID,FINAL:VOID,FINAL:VOID","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+PASS 5 observed price mismatch, restoration before or after denial, closure and stock
+PASS 6 database guard plus tampered snapshot and fabricated EXTRA parent rejected
+PASS 7 failed swap commits new exclusion, concrete blocker despite false flag, unresolved policy
+B before 199999 {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+B after 199999 {"cart":"CHECKED_OUT","stages":"FINAL:USED","approvals":1,"purchases":1,"items":1,"history":"PLACED","receipts":"PLACED","linked":null}
+PASS 8 synthetic threshold paise 199999
+B before 200000 {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+B after 200000 {"cart":"CHECKED_OUT","stages":"FINAL:USED","approvals":1,"purchases":1,"items":1,"history":"PLACED","receipts":"PLACED","linked":null}
+PASS 9 synthetic threshold paise 200000
+B before 200001 {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+B first {"cart":"ACTIVE","stages":"FINAL:USED,EXTRA:LIVE","approvals":1,"purchases":0,"items":0,"history":null,"receipts":"EXTRA_REQUIRED","linked":true}
+B after 200001 {"cart":"CHECKED_OUT","stages":"FINAL:USED,EXTRA:USED","approvals":2,"purchases":1,"items":1,"history":"PLACED","receipts":"EXTRA_REQUIRED,PLACED","linked":true}
+PASS 10 synthetic threshold paise 200001
+PASS 11 real D0001 x6, explicit EXTRA required, shared expiry, budget beats second approval and fresh success
+C before {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+C responses [ 200, 200 ]
+C after {"cart":"CHECKED_OUT","stages":"FINAL:USED","approvals":1,"purchases":1,"items":1,"history":"PLACED","receipts":"PLACED","linked":null}
+PASS 12 concurrent same-key recovery
+C before {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+C responses [ 200, 409 ]
+C after {"cart":"CHECKED_OUT","stages":"FINAL:USED","approvals":1,"purchases":1,"items":1,"history":"PLACED","receipts":"PLACED","linked":null}
+PASS 13 distinct keys race one consumption
+serialized {"cart":"CHECKED_OUT","stages":"FINAL:USED","approvals":1,"purchases":1,"items":1,"history":"PLACED","receipts":null,"linked":null}
+PASS 14 placement vs versioned edit
+serialized {"cart":"ACTIVE","stages":"FINAL:VOID","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+PASS 15 placement vs profile cap
+rollback approval_events {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+PASS 16 full rollback at approval_events
+rollback order_items {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+PASS 17 full rollback at order_items
+rollback order_status_history {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+PASS 18 full rollback at order_status_history
+rollback requests {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+PASS 19 full rollback at requests
+PASS 20 retry after rollback creates exactly one purchase
+PASS 21 HOST service attestation without undocumented field
+PASS 22 independent Genie recovery valid
+PASS 23 independent Genie recovery tampered
+PASS 24 independent Genie recovery missing
+PASS 25 independent Genie recovery rotated
+PASS 26 independent Genie recovery expired
+PASS 27 exact evaluator grant, centroid quote, ordinary host semantics
+PASS 28 missing location prevents preview
+PASS 29 real database clock, synthetic open window, 300 second TTL and live conditional consumption
+checkout 29 groups passed
+Verified current-run disposable database removed
+npm run test:checkout exit 0
+
+> twiggy-genie@0.0.0 test:lifecycle
+> node scripts/database.mjs lifecycle
+
+PASS 1 all exact deadlines, preceding milliseconds, terminal stability and next_due_at
+PASS 2 foreign tracking, cancellation and stream return 404
+E before {"status":"PLACED","due":15,"states":["PLACED"],"offsets":[0]}
+E after {"status":"DELIVERED","due":null,"states":["PLACED","ACCEPTED","PREPARING","OUT_FOR_DELIVERY","DELIVERED"],"offsets":[0,15,45,90,150]}
+PASS 3 independent Express invocation and pool after 151s catch up once
+PASS 4 independent concurrent overdue reconciliation
+PASS 5 PLACED cancellation is idempotent and terminal
+F before 44999 {"status":"PLACED","due":15,"states":["PLACED"],"offsets":[0]}
+F after 44999 {"status":"CANCELLED","due":null,"states":["PLACED","ACCEPTED","CANCELLED"],"offsets":[0,15,44.999]}
+F before 45000 {"status":"PLACED","due":15,"states":["PLACED"],"offsets":[0]}
+F after 45000 {"status":"PREPARING","due":90,"states":["PLACED","ACCEPTED","PREPARING"],"offsets":[0,15,45]}
+PASS 6 ACCEPTED cancellation at 44.999 and stale PLACED denial with committed history at 45
+race {"status":"PREPARING","due":90,"states":["PLACED","ACCEPTED","PREPARING"],"offsets":[0,15,45]}
+PASS 7 two pools cancel against preparation
+PASS 8 terminal SSE sequence replay and invalid cursor recovery
+PASS 9 live stream holds no PostgreSQL lease while waiting, client abort
+lifecycle 9 groups passed
+Verified current-run disposable database removed
+npm run test:lifecycle exit 0
+
+> twiggy-genie@0.0.0 test:db
+> node scripts/database.mjs test
+
+PASS 1 empty database and first migration
+PASS 2 all 19 Drizzle table names, column names and nullability match SQL
+PASS 3 DDL rollback, upgrade recovery, replay and drift rejection
+PASS 4 mid-import failure leaves no rows
+{
+  status: 'imported',
+  source_digest: 'e3736b4defb1f7a7f338034c77b166d070fd3594f737790c1c356a5a95d5eba6',
+  restaurants: 120,
+  dishes: 3000
+} {
+  status: 'unchanged',
+  source_digest: 'e3736b4defb1f7a7f338034c77b166d070fd3594f737790c1c356a5a95d5eba6',
+  restaurants: 120,
+  dishes: 3000
+}
+PASS 5 seed recovery and idempotency
+{
+  restaurants: 120,
+  dishes: 3000,
+  orphans: 0,
+  distinct_dishes: 3000,
+  zero_spice: 430,
+  seeds: 1,
+  bad_groups: 0
+}
+PASS 6 raw descriptions, spice, joins, no intent table
+PASS 7 pg_dump restore into fresh target and full parity
+indexes [
+  'approval_events_confirmation_id_key',
+  'approval_events_pkey',
+  'approval_events_user_id_turn_id_key',
+  'cart_items_pkey',
+  'carts_id_restaurant_id_key',
+  'carts_id_user_id_key',
+  'carts_pkey',
+  'confirmations_digest_key',
+  'confirmations_id_user_id_cart_id_key',
+  'confirmations_id_user_id_key',
+  'confirmations_pkey',
+  'confirmations_prior_id_key',
+  'conversations_id_user_id_key',
+  'conversations_pkey',
+  'dish_lookup',
+  'dishes_id_restaurant_id_key',
+  'dishes_pkey',
+  'due_orders',
+  'envelope_expiry',
+  'grant_parent',
+  'grants_digest_key',
+  'grants_id_user_id_key',
+  'grants_pkey',
+  'inference_windows_pkey',
+  'order_items_pkey',
+  'order_status_history_order_id_seq_key',
+  'order_status_history_order_id_status_key',
+  'order_status_history_pkey',
+  'orders_cart_id_key',
+  'orders_confirmation_id_key',
+  'orders_id_restaurant_id_key',
+  'orders_id_user_id_key',
+  'orders_pkey',
+  'profiles_pkey',
+  'quote_envelopes_display_id_key',
+  'quote_envelopes_key_version_nonce_key',
+  'quote_envelopes_pkey',
+  'quote_expiry',
+  'rate_bucket',
+  'rate_events_pkey',
+  'rate_expiry',
+  'requests_pkey',
+  'requests_user_id_operation_key_key',
+  'restaurant_lookup',
+  'restaurants_pkey',
+  'seed_runs_pkey',
+  'seed_runs_source_digest_key',
+  'single_cart',
+  'single_quote',
+  'turns_pkey',
+  'turns_user_id_turn_id_key',
+  'twiggy_migrations_pkey',
+  'user_chats',
+  'user_grants',
+  'user_orders',
+  'users_email_key',
+  'users_pkey'
+]
+SELECT * FROM dishes WHERE restaurant_id='R001' ORDER BY price LIMIT 5 [
+  'Limit  (cost=0.28..9.32 rows=5 width=108)',
+  '  ->  Index Scan using dish_lookup on dishes  (cost=0.28..45.48 rows=25 width=108)',
+  "        Index Cond: (restaurant_id = 'R001'::text)"
+]
+SELECT * FROM restaurants WHERE city='Pune' ORDER BY rating DESC LIMIT 5 [
+  'Limit  (cost=8.30..8.31 rows=1 width=247)',
+  '  ->  Sort  (cost=8.30..8.31 rows=1 width=247)',
+  '        Sort Key: rating DESC',
+  '        ->  Index Scan using restaurant_lookup on restaurants  (cost=0.27..8.29 rows=1 width=247)',
+  "              Index Cond: (city = 'Pune'::text)"
+]
+SELECT * FROM carts WHERE state='ACTIVE' AND user_id=$1 [
+  'Index Scan using single_cart on carts  (cost=0.12..8.14 rows=1 width=161)',
+  "  Index Cond: (user_id = '00000000-0000-4000-8000-000000000001'::uuid)"
+]
+PASS 8 index inventory and query plans
+PASS 9 duplicate PK
+PASS 10 bad parent
+PASS 11 negative price
+PASS 12 overflow
+PASS 13 invalid Jain flag
+PASS 14 duplicate allergens
+PASS 15 invalid diet
+PASS 16 second active cart
+PASS 17 malformed restriction
+PASS 18 wrong restaurant
+PASS 19 second live confirmation
+PASS 20 wrong cart owner
+PASS 21 wrong prior owner
+PASS 22 foreign approval
+PASS 23 foreign receipt
+PASS 24 foreign order confirmation
+PASS 25 ordered lock contention with independent client and test clock
+PASS 26 rollback and no dirty reads
+PASS 27 concurrent committed increments
+PASS 28 invalid lifecycle
+PASS 29 immutable order reference
+PASS 30 duplicate history
+PASS 31 revision drift rejects reseed, keeps changed price and voids stale quote
+PASS 32 bounded pool exhaustion and recovery
+PASS 33 statement cancellation and pool reuse
+PASS 34 self-terminated disposable session replaced and no leases leaked
+Database checks passed 34
+Verified current-run disposable database removed
+Verified current-run disposable database removed
+npm run test:db exit 0
+
+> twiggy-genie@0.0.0 test:auth
+> node scripts/database.mjs auth
+
+PASS 1 minimal live and seed-aware readiness
+PASS 2 unsafe environment, signup validation and cross-origin rejection
+PASS 3 normalized signup, Argon2id, session digest, duplicate and password denial
+PASS 4 rotation, audience, CSRF, forged ownership, cross-origin and invalid edits
+PASS 5 four diets, aliases, unknown retention, address, stale revision, quote invalidation and isolation
+PASS 6 one concurrent winner and explicit owned session end preserving profile
+PASS 7 coordinate update and forged grant scope or missing logout CSRF denied
+PASS 8 scoped grants, logout and independent process revocation
+PASS 9 expired WEB parent invalidates otherwise valid child
+PASS 10 parent-only revocation blocks an unrevoked child
+PASS 11 production cookie policy examined locally
+PASS 12 persistent login limiter across processes
+PASS 13 only status and generated request ID logged
+auth passed 13
+Verified current-run disposable database removed
+npm run test:auth exit 0
+
+> twiggy-genie@0.0.0 test:token
+> node scripts/database.mjs token
+
+PASS 1 minimal live and seed-aware readiness
+PASS 2 token-only 200 and persisted veg
+PASS 3 token-only 200 and persisted jain
+PASS 4 token-only 200 and persisted eggetarian
+PASS 5 token-only 200 and persisted nonveg
+PASS 6 concurrent identical mint isolation and WEB rejection
+PASS 7 unknown restrictions retained and unserved city has no invented pin
+PASS 8 invalid profiles, forged fields, malformed and oversized JSON
+PASS 9 missing malformed and unknown bearer
+PASS 10 grant insert fault rolls back user, profile and grant
+PASS 11 Phase 1 synthetic HTTP transport with real MCP identity
+PASS 12 expired revoked and disabled evaluator rejection
+PASS 13 persistent evaluator abuse ceiling
+PASS 14 only status and generated request ID logged
+token passed 14
+Verified current-run disposable database removed
+npm run test:token exit 0
+
+> twiggy-genie@0.0.0 db:stop
+> node scripts/database.mjs stop
+
+Stopped dedicated cluster
+npm run db:stop exit 0
+9 removals, dedicated PID absent

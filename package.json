@@ -1,0 +1,70 @@
+{
+  "name": "twiggy-genie",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "dependencies": {},
+  "engines": {
+    "node": "24.x"
+  },
+  "packageManager": "npm@11.13.0",
+  "workspaces": [
+    "apps/web",
+    "apps/server",
+    "packages/contracts",
+    "packages/db"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint apps packages/contracts/src packages/db tests evals scripts vitest.config.ts && node scripts/boundaries.mjs",
+    "format": "biome format --write apps packages/contracts/src packages/db tests evals scripts vitest.config.ts",
+    "format:check": "biome format apps packages/contracts/src packages/db tests evals scripts vitest.config.ts",
+    "build": "npm run build -w @twiggy/contracts && npm run build -w @twiggy/db && npm run build -w @twiggy/server && npm run build -w @twiggy/web && node scripts/bundle.mjs",
+    "snapshots": "node scripts/snapshots.mjs",
+    "test:contracts": "vitest run tests/contracts",
+    "test:support": "vitest run tests/support",
+    "test:integrity": "node scripts/integrity.mjs",
+    "test": "vitest run",
+    "verify": "npm run typecheck && npm run lint && npm run format:check && npm run build && npm run test:contracts && npm run test:support && npm run test:seed && npm run test:integrity -- --installed",
+    "db:migrate": "node scripts/database.mjs migrate",
+    "db:seed": "node scripts/database.mjs seed",
+    "db:start": "node scripts/database.mjs start",
+    "db:stop": "node scripts/database.mjs stop",
+    "test:seed": "vitest run tests/fixtures/catalogue",
+    "test:auth": "node scripts/database.mjs auth",
+    "test:token": "node scripts/database.mjs token",
+    "auth:local": "node scripts/database.mjs serve",
+    "test:catalogue": "vitest run tests/catalogue && node scripts/database.mjs catalogue",
+    "test:checkout": "node scripts/database.mjs checkout",
+    "test:lifecycle": "node scripts/database.mjs lifecycle",
+    "test:cart": "node scripts/database.mjs cart",
+    "test:policy": "vitest run tests/cart && node scripts/database.mjs policy",
+    "test:transport": "node scripts/database.mjs transport",
+    "test:web":"node --test tests/browser/web.mjs",
+    "test:browser":"node scripts/database.mjs browser",
+    "test:agent": "node scripts/database.mjs agent && node scripts/database.mjs agent-recovery",
+    "test:turns": "node --test tests/agent/turns.mjs",
+    "test:providers": "node --test tests/agent/providers.mjs",
+    "test:agent:live": "node scripts/database.mjs agent-live",
+    "test:mcp": "node scripts/database.mjs mcp",
+    "inspect:mcp": "node scripts/database.mjs inspector",
+    "test:mcp:remote": "node tests/mcp/remote.mjs",
+    "test:db": "node scripts/database.mjs test",
+    "eval": "node evals/runner.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.3.8",
+    "@modelcontextprotocol/server": "2.6.0",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@types/node": "24.19.5",
+    "@types/express": "5.0.6",
+    "ajv": "8.20.0",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "vite": "8.4.5",
+    "zod": "4.6.7"
+  },
+  "optionalDependencies": {
+    "node-win-x64": "24.24.0"
+  }
+}

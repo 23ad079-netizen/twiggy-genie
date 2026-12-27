@@ -1,0 +1,48 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1790000000000,
+      "tag": "0000_storage",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1790000000001,
+      "tag": "0001_guards",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790000000002,
+      "tag": "0002_limits",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1790000000003,
+      "tag": "0003_identity",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1790000000004,
+      "tag": "0004_cart_recovery",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1790000000005,
+      "tag": "0005_confirmation_guard",
+      "breakpoints": false
+    }
+  ]
+}

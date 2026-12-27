@@ -1,0 +1,14 @@
+[
+  {
+    "path": "/",
+    "status": 200,
+    "type": "text/html; charset=utf-8",
+    "ms": 89
+  },
+  {
+    "path": "/assets/index-ByJVVgSi.js",
+    "status": 200,
+    "type": "text/html; charset=utf-8",
+    "ms": 17
+  }
+]

@@ -1,0 +1,59 @@
+v24.24.0
+
+> twiggy-genie@0.0.0 verify
+> npm run typecheck && npm run lint && npm run format:check && npm run build && npm run test:contracts && npm run test:support && npm run test:seed && npm run test:integrity -- --installed
+
+
+> twiggy-genie@0.0.0 typecheck
+> tsc --noEmit
+
+
+> twiggy-genie@0.0.0 lint
+> biome lint apps packages/contracts/src packages/db tests evals scripts vitest.config.ts && node scripts/boundaries.mjs
+
+Checked 34 files in 74ms. No fixes applied.
+Source boundaries and rejection controls passed
+
+> twiggy-genie@0.0.0 format:check
+> biome format apps packages/contracts/src packages/db tests evals scripts vitest.config.ts
+
+apps\server\src\app.ts format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+    230 230 │             : new Problem(503, 'UNAVAILABLE')
+    231 231 │     if (fault.status === 429) res.set('Retry-After', '60')
+    232     │ - ··res
+    233     │ - ····.status(fault.status)
+    234     │ - ····.json(
+    235     │ - ······Failure.parse({
+    236     │ - ········request_id:·res.locals.request_id,
+    237     │ - ········error:·{
+    238     │ - ··········code:·fault.message,
+    239     │ - ··········message:·'Request·could·not·be·completed',
+    240     │ - ··········retryable:·fault.status·===·503·||·fault.status·===·429,
+    241     │ - ········},
+    242     │ - ······}),
+    243     │ - ····)
+        232 │ + ··res.status(fault.status).json(
+        233 │ + ····Failure.parse({
+        234 │ + ······request_id:·res.locals.request_id,
+        235 │ + ······error:·{
+        236 │ + ········code:·fault.message,
+        237 │ + ········message:·'Request·could·not·be·completed',
+        238 │ + ········retryable:·fault.status·===·503·||·fault.status·===·429,
+        239 │ + ······},
+        240 │ + ····}),
+        241 │ + ··)
+    244 242 │   }
+    245 243 │   
+  
+
+Checked 34 files in 55ms. No fixes applied.
+Found 1 error.
+format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Some errors were emitted while running checks.
+  
+
+npm run verify exit 1

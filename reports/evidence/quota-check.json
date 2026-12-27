@@ -1,0 +1,52 @@
+{
+  "provider": "loopback synthetic 429",
+  "rejection": {
+    "state": "degraded",
+    "retryAfter": "60",
+    "retries": 0
+  },
+  "attempts": 1,
+  "cart": 200,
+  "names": [
+    "search_restaurants",
+    "get_menu",
+    "add_to_cart",
+    "view_cart",
+    "preview_order",
+    "place_order",
+    "track_order",
+    "cancel_order"
+  ],
+  "readTool": "view_cart",
+  "ownerMatches": true,
+  "active": {
+    "streams": 0,
+    "transports": 0
+  },
+  "rejected": [
+    {
+      "id": "A",
+      "valid": false,
+      "correct": false
+    },
+    {
+      "id": "A",
+      "valid": false,
+      "correct": false
+    },
+    {
+      "id": "A",
+      "valid": false,
+      "correct": false
+    },
+    {
+      "id": "A",
+      "valid": true,
+      "correct": false,
+      "proposal": {
+        "action": "search_restaurants",
+        "diet": "jain"
+      }
+    }
+  ]
+}

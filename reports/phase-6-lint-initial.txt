@@ -1,0 +1,427 @@
+apps\server\src\commerce\orders.ts:57:17 lint/complexity/useIndexOf  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━
+
+  i Prefer Array#indexOf() over Array#findIndex() when looking for the index of an item.
+  
+    55 │     const start = (row.created_at as Date).getTime()
+    56 │     let status = row.status as OrderStatus
+  > 57 │     let index = stages.findIndex((s) => s === status)
+       │                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    58 │     const append = async (next: OrderStatus, at: Date, actor: string) => {
+    59 │       index++
+  
+  i This callback only tests for equality against a single value. This value can be passed directly to indexOf() instead.
+  
+  i Unsafe fix: Replace Array#findIndex() with Array#indexOf()
+  
+     55  55 │       const start = (row.created_at as Date).getTime()
+     56  56 │       let status = row.status as OrderStatus
+     57     │ - ····let·index·=·stages.findIndex((s)·=>·s·===·status)
+         57 │ + ····let·index·=·stages.indexOf(status)
+     58  58 │       const append = async (next: OrderStatus, at: Date, actor: string) => {
+     59  59 │         index++
+  
+
+tests\orders\integration.mjs:104:30 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    102 │       b = await signup()
+    103 │     const preview = async (body = {}, status = 200) =>
+  > 104 │       (await call(a.headers, path + '/preview', body, status)).data
+        │                              ^^^^^^^^^^^^^^^^^
+    105 │     const place = async (t, body = {}, status = 200, key, owner = a) =>
+    106 │       call(
+  
+  i Unsafe fix: Use a template literal.
+  
+    102 102 │         b = await signup()
+    103 103 │       const preview = async (body = {}, status = 200) =>
+    104     │ - ······(await·call(a.headers,·path·+·'/preview',·body,·status)).data
+        104 │ + ······(await·call(a.headers,·`${path}/preview`,·body,·status)).data
+    105 105 │       const place = async (t, body = {}, status = 200, key, owner = a) =>
+    106 106 │         call(
+  
+
+tests\orders\integration.mjs:151:29 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    149 │         .state
+    150 │     if (action === 'lifecycle') {
+  > 151 │       const route = (id) => path + '/' + id
+        │                             ^^^^^^^^^^^^^^^
+    152 │       const cancel = (id, status = 200) => call(a.headers, route(id) + '/cancel', {}, status)
+    153 │       const history = async (label, id) => {
+  
+  i Unsafe fix: Use a template literal.
+  
+    149 149 │           .state
+    150 150 │       if (action === 'lifecycle') {
+    151     │ - ······const·route·=·(id)·=>·path·+·'/'·+·id
+        151 │ + ······const·route·=·(id)·=>·`${path}/${id}`
+    152 152 │         const cancel = (id, status = 200) => call(a.headers, route(id) + '/cancel', {}, status)
+    153 153 │         const history = async (label, id) => {
+  
+
+tests\orders\integration.mjs:152:60 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    150 │     if (action === 'lifecycle') {
+    151 │       const route = (id) => path + '/' + id
+  > 152 │       const cancel = (id, status = 200) => call(a.headers, route(id) + '/cancel', {}, status)
+        │                                                            ^^^^^^^^^^^^^^^^^^^^^
+    153 │       const history = async (label, id) => {
+    154 │         const row = await one(
+  
+  i Unsafe fix: Use a template literal.
+  
+    150 150 │       if (action === 'lifecycle') {
+    151 151 │         const route = (id) => path + '/' + id
+    152     │ - ······const·cancel·=·(id,·status·=·200)·=>·call(a.headers,·route(id)·+·'/cancel',·{},·status)
+        152 │ + ······const·cancel·=·(id,·status·=·200)·=>·call(a.headers,·`${route(id)}/cancel`,·{},·status)
+    153 153 │         const history = async (label, id) => {
+    154 154 │           const row = await one(
+  
+
+tests\orders\integration.mjs:191:29 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    189 │       ok('all exact deadlines, preceding milliseconds, terminal stability and next_due_at')
+    190 │       await call(b.headers, route(id), undefined, 404)
+  > 191 │       await call(b.headers, route(id) + '/cancel', {}, 404)
+        │                             ^^^^^^^^^^^^^^^^^^^^^
+    192 │       await call(b.headers, route(id) + '/events', undefined, 404)
+    193 │       ok('foreign tracking, cancellation and stream return 404')
+  
+  i Unsafe fix: Use a template literal.
+  
+    189 189 │         ok('all exact deadlines, preceding milliseconds, terminal stability and next_due_at')
+    190 190 │         await call(b.headers, route(id), undefined, 404)
+    191     │ - ······await·call(b.headers,·route(id)·+·'/cancel',·{},·404)
+        191 │ + ······await·call(b.headers,·`${route(id)}/cancel`,·{},·404)
+    192 192 │         await call(b.headers, route(id) + '/events', undefined, 404)
+    193 193 │         ok('foreign tracking, cancellation and stream return 404')
+  
+
+tests\orders\integration.mjs:192:29 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    190 │       await call(b.headers, route(id), undefined, 404)
+    191 │       await call(b.headers, route(id) + '/cancel', {}, 404)
+  > 192 │       await call(b.headers, route(id) + '/events', undefined, 404)
+        │                             ^^^^^^^^^^^^^^^^^^^^^
+    193 │       ok('foreign tracking, cancellation and stream return 404')
+    194 │       const fresh = await purchase()
+  
+  i Unsafe fix: Use a template literal.
+  
+    190 190 │         await call(b.headers, route(id), undefined, 404)
+    191 191 │         await call(b.headers, route(id) + '/cancel', {}, 404)
+    192     │ - ······await·call(b.headers,·route(id)·+·'/events',·undefined,·404)
+        192 │ + ······await·call(b.headers,·`${route(id)}/events`,·undefined,·404)
+    193 193 │         ok('foreign tracking, cancellation and stream return 404')
+    194 194 │         const fresh = await purchase()
+  
+
+tests\orders\integration.mjs:205:15 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    203 │       await once(restart, 'listening')
+    204 │       const other = async (order) =>
+  > 205 │         fetch('http://127.0.0.1:' + restart.address().port + route(order), { headers: a.headers })
+        │               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    206 │       try {
+    207 │         const cold = await other(fresh)
+  
+  i Unsafe fix: Use a template literal.
+  
+    203 203 │         await once(restart, 'listening')
+    204 204 │         const other = async (order) =>
+    205     │ - ········fetch('http://127.0.0.1:'·+·restart.address().port·+·route(order),·{·headers:·a.headers·})
+        205 │ + ········fetch(`http://127.0.0.1:${restart.address().port}${route(order)}`,·{·headers:·a.headers·})
+    206 206 │         try {
+    207 207 │           const cold = await other(fresh)
+  
+
+tests\orders\integration.mjs:235:39 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    233 │         for (const delay of [44999, 45000]) {
+    234 │           const order = await purchase()
+  > 235 │           assert.equal((await history('F before ' + delay, order)).status, 'PLACED')
+        │                                       ^^^^^^^^^^^^^^^^^^^
+    236 │           ms += delay
+    237 │           await cancel(order, delay < 45000 ? 200 : 409)
+  
+  i Unsafe fix: Use a template literal.
+  
+    233 233 │           for (const delay of [44999, 45000]) {
+    234 234 │             const order = await purchase()
+    235     │ - ··········assert.equal((await·history('F·before·'·+·delay,·order)).status,·'PLACED')
+        235 │ + ··········assert.equal((await·history(`F·before·${delay}`,·order)).status,·'PLACED')
+    236 236 │             ms += delay
+    237 237 │             await cancel(order, delay < 45000 ? 200 : 409)
+  
+
+tests\orders\integration.mjs:238:39 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    236 │           ms += delay
+    237 │           await cancel(order, delay < 45000 ? 200 : 409)
+  > 238 │           const saved = await history('F after ' + delay, order)
+        │                                       ^^^^^^^^^^^^^^^^^^
+    239 │           assert.deepEqual(saved.states, [
+    240 │             'PLACED',
+  
+  i Unsafe fix: Use a template literal.
+  
+    236 236 │             ms += delay
+    237 237 │             await cancel(order, delay < 45000 ? 200 : 409)
+    238     │ - ··········const·saved·=·await·history('F·after·'·+·delay,·order)
+        238 │ + ··········const·saved·=·await·history(`F·after·${delay}`,·order)
+    239 239 │             assert.deepEqual(saved.states, [
+    240 240 │               'PLACED',
+  
+
+tests\orders\integration.mjs:260:38 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    258 │       }
+    259 │       for (const last of ['2', 'invalid', '99']) {
+  > 260 │         const response = await fetch(base + route(id) + '/events', {
+        │                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    261 │           headers: { ...a.headers, 'Last-Event-ID': last },
+    262 │         })
+  
+  i Unsafe fix: Use a template literal.
+  
+    258 258 │         }
+    259 259 │         for (const last of ['2', 'invalid', '99']) {
+    260     │ - ········const·response·=·await·fetch(base·+·route(id)·+·'/events',·{
+        260 │ + ········const·response·=·await·fetch(`${base·+·route(id)}/events`,·{
+    261 261 │             headers: { ...a.headers, 'Last-Event-ID': last },
+    262 262 │           })
+  
+
+tests\orders\integration.mjs:271:34 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    269 │       ok('terminal SSE sequence replay and invalid cursor recovery')
+    270 │       const controller = new AbortController()
+  > 271 │       const stream = await fetch(base + route(await purchase()) + '/events', {
+        │                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    272 │         headers: a.headers,
+    273 │         signal: controller.signal,
+  
+  i Unsafe fix: Use a template literal.
+  
+    269 269 │         ok('terminal SSE sequence replay and invalid cursor recovery')
+    270 270 │         const controller = new AbortController()
+    271     │ - ······const·stream·=·await·fetch(base·+·route(await·purchase())·+·'/events',·{
+        271 │ + ······const·stream·=·await·fetch(`${base·+·route(await·purchase())}/events`,·{
+    272 272 │           headers: a.headers,
+    273 273 │           signal: controller.signal,
+  
+
+tests\orders\integration.mjs:283:48 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    281 │       await preview({}, 409)
+    282 │       await call(a.headers, path, {}, 400)
+  > 283 │       await call({ cookie: a.headers.cookie }, path + '/preview', {}, 403)
+        │                                                ^^^^^^^^^^^^^^^^^
+    284 │       await call({}, path + '/preview', {}, 401)
+    285 │       const cart = await a.edit(add)
+  
+  i Unsafe fix: Use a template literal.
+  
+    281 281 │         await preview({}, 409)
+    282 282 │         await call(a.headers, path, {}, 400)
+    283     │ - ······await·call({·cookie:·a.headers.cookie·},·path·+·'/preview',·{},·403)
+        283 │ + ······await·call({·cookie:·a.headers.cookie·},·`${path}/preview`,·{},·403)
+    284 284 │         await call({}, path + '/preview', {}, 401)
+    285 285 │         const cart = await a.edit(add)
+  
+
+tests\orders\integration.mjs:284:22 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    282 │       await call(a.headers, path, {}, 400)
+    283 │       await call({ cookie: a.headers.cookie }, path + '/preview', {}, 403)
+  > 284 │       await call({}, path + '/preview', {}, 401)
+        │                      ^^^^^^^^^^^^^^^^^
+    285 │       const cart = await a.edit(add)
+    286 │       await preview({ cart_version: cart.version + 1 }, 409)
+  
+  i Unsafe fix: Use a template literal.
+  
+    282 282 │         await call(a.headers, path, {}, 400)
+    283 283 │         await call({ cookie: a.headers.cookie }, path + '/preview', {}, 403)
+    284     │ - ······await·call({},·path·+·'/preview',·{},·401)
+        284 │ + ······await·call({},·`${path}/preview`,·{},·401)
+    285 285 │         const cart = await a.edit(add)
+    286 286 │         await preview({ cart_version: cart.version + 1 }, 409)
+  
+
+tests\orders\integration.mjs:439:35 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    437 │         assert.equal(Math.round(t.cart.total * 100), value)
+    438 │         assert.equal(t.requires_extra, value > 200000)
+  > 439 │         assert.equal((await facts('B before ' + value, t)).purchases, 0)
+        │                                   ^^^^^^^^^^^^^^^^^^^
+    440 │         ms += 1000
+    441 │         const firstKey = randomUUID()
+  
+  i Unsafe fix: Use a template literal.
+  
+    437 437 │           assert.equal(Math.round(t.cart.total * 100), value)
+    438 438 │           assert.equal(t.requires_extra, value > 200000)
+    439     │ - ········assert.equal((await·facts('B·before·'·+·value,·t)).purchases,·0)
+        439 │ + ········assert.equal((await·facts(`B·before·${value}`,·t)).purchases,·0)
+    440 440 │           ms += 1000
+    441 441 │           const firstKey = randomUUID()
+  
+
+tests\orders\integration.mjs:463:35 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    461 │           await place(challenge, { approved: true }, 409)
+    462 │         }
+  > 463 │         const after = await facts('B after ' + value, t)
+        │                                   ^^^^^^^^^^^^^^^^^^
+    464 │         assert.equal(after.approvals, value > 200000 ? 2 : 1)
+    465 │         assert.equal(after.purchases, 1)
+  
+  i Unsafe fix: Use a template literal.
+  
+    461 461 │             await place(challenge, { approved: true }, 409)
+    462 462 │           }
+    463     │ - ········const·after·=·await·facts('B·after·'·+·value,·t)
+        463 │ + ········const·after·=·await·facts(`B·after·${value}`,·t)
+    464 464 │           assert.equal(after.approvals, value > 200000 ? 2 : 1)
+    465 465 │           assert.equal(after.purchases, 1)
+  
+
+tests\orders\integration.mjs:466:12 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    464 │         assert.equal(after.approvals, value > 200000 ? 2 : 1)
+    465 │         assert.equal(after.purchases, 1)
+  > 466 │         ok('synthetic threshold paise ' + value)
+        │            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    467 │       }
+    468 │       await price(dish.price)
+  
+  i Unsafe fix: Use a template literal.
+  
+    464 464 │           assert.equal(after.approvals, value > 200000 ? 2 : 1)
+    465 465 │           assert.equal(after.purchases, 1)
+    466     │ - ········ok('synthetic·threshold·paise·'·+·value)
+        466 │ + ········ok(`synthetic·threshold·paise·${value}`)
+    467 467 │         }
+    468 468 │         await price(dish.price)
+  
+
+tests\orders\integration.mjs:521:31 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    519 │           profile
+    520 │             ? call(a.headers, '/api/profile', { revision, budget: 100 })
+  > 521 │             : call(a.headers, root + '/items', { ...add, cart_version: t.cart.version }, null),
+        │                               ^^^^^^^^^^^^^^^
+    522 │         ])
+    523 │         assert([200, 409].includes(attempt.r.status))
+  
+  i Unsafe fix: Use a template literal.
+  
+    519 519 │             profile
+    520 520 │               ? call(a.headers, '/api/profile', { revision, budget: 100 })
+    521     │ - ············:·call(a.headers,·root·+·'/items',·{·...add,·cart_version:·t.cart.version·},·null),
+        521 │ + ············:·call(a.headers,·`${root}/items`,·{·...add,·cart_version:·t.cart.version·},·null),
+    522 522 │           ])
+    523 523 │           assert([200, 409].includes(attempt.r.status))
+  
+
+tests\orders\integration.mjs:547:17 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    545 │         )
+    546 │         await place(fault, {}, 503, faultKey)
+  > 547 │         await q('DROP TRIGGER inject ON ' + table)
+        │                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    548 │         assert.deepEqual(await facts('rollback ' + table, fault), pristine)
+    549 │         ok('full rollback at ' + table)
+  
+  i Unsafe fix: Use a template literal.
+  
+    545 545 │           )
+    546 546 │           await place(fault, {}, 503, faultKey)
+    547     │ - ········await·q('DROP·TRIGGER·inject·ON·'·+·table)
+        547 │ + ········await·q(`DROP·TRIGGER·inject·ON·${table}`)
+    548 548 │           assert.deepEqual(await facts('rollback ' + table, fault), pristine)
+    549 549 │           ok('full rollback at ' + table)
+  
+
+tests\orders\integration.mjs:548:38 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    546 │         await place(fault, {}, 503, faultKey)
+    547 │         await q('DROP TRIGGER inject ON ' + table)
+  > 548 │         assert.deepEqual(await facts('rollback ' + table, fault), pristine)
+        │                                      ^^^^^^^^^^^^^^^^^^^
+    549 │         ok('full rollback at ' + table)
+    550 │       }
+  
+  i Unsafe fix: Use a template literal.
+  
+    546 546 │           await place(fault, {}, 503, faultKey)
+    547 547 │           await q('DROP TRIGGER inject ON ' + table)
+    548     │ - ········assert.deepEqual(await·facts('rollback·'·+·table,·fault),·pristine)
+        548 │ + ········assert.deepEqual(await·facts(`rollback·${table}`,·fault),·pristine)
+    549 549 │           ok('full rollback at ' + table)
+    550 550 │         }
+  
+
+tests\orders\integration.mjs:549:12 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    547 │         await q('DROP TRIGGER inject ON ' + table)
+    548 │         assert.deepEqual(await facts('rollback ' + table, fault), pristine)
+  > 549 │         ok('full rollback at ' + table)
+        │            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    550 │       }
+    551 │       await place(fault, {}, 200, faultKey)
+  
+  i Unsafe fix: Use a template literal.
+  
+    547 547 │           await q('DROP TRIGGER inject ON ' + table)
+    548 548 │           assert.deepEqual(await facts('rollback ' + table, fault), pristine)
+    549     │ - ········ok('full·rollback·at·'·+·table)
+        549 │ + ········ok(`full·rollback·at·${table}`)
+    550 550 │         }
+    551 551 │         await place(fault, {}, 200, faultKey)
+  
+
+The number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.
+Diagnostics not shown: 1.
+Checked 9 files in 90ms. No fixes applied.
+Found 21 infos.
+exit 0

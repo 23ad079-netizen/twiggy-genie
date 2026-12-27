@@ -1,0 +1,11 @@
+
+> twiggy-genie@0.0.0 test:checkout
+> node scripts/database.mjs checkout
+
+A before {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+A after {"cart":"CHECKED_OUT","stages":"FINAL:USED","approvals":1,"purchases":1,"items":1,"history":"PLACED","receipts":"PLACED","linked":null}
+PASS 1 preview, version, ownership, authentication, CSRF, forged totals, missing and invented secret, ordinary atomic purchase
+PASS 2 used, conflicting and foreign replay rejected, lost response recovered via body key
+checkout 2 groups passed
+Verified current-run disposable database removed
+exit 0

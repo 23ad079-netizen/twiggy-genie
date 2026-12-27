@@ -1,0 +1,20 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "typeRoots": [
+      "../../probes/phase-1/node_modules/@types"
+    ],
+    "paths": {
+      "zod": ["../../probes/phase-1/node_modules/zod/index.d.ts"],
+      "vitest": ["../../probes/phase-1/node_modules/vitest/dist/index.d.ts"],
+      "vitest/config": ["../../probes/phase-1/node_modules/vitest/config.d.ts"],
+      "@modelcontextprotocol/*": ["../../probes/phase-1/node_modules/@modelcontextprotocol/*/dist/index.d.mts"],
+      "@twiggy/contracts": [
+        "../../packages/contracts/src/index.ts"
+      ],
+      "*": [
+        "../../probes/phase-1/node_modules/*"
+      ]
+    }
+  }
+}

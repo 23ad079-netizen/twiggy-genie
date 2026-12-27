@@ -1,0 +1,14 @@
+{
+  "name": "@twiggy/db",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {"./pool":{"types":"./pool.ts","default":"./dist/pool.js"},"./migrate":{"types":"./migrate.ts","default":"./dist/migrate.js"}},
+  "scripts": {"build":"tsc -p tsconfig.json"},
+  "dependencies": {
+    "@twiggy/contracts": "0.0.0",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  }
+}

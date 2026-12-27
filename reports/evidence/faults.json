@@ -1,0 +1,9 @@
+{
+  "scope": "Node-only synthetic fault simulation, no real provider or platform",
+  "simulated429": 429,
+  "retryAfter": "60",
+  "credentialPath": 200,
+  "timeoutAborted": true,
+  "firstChunkMs": 7.88,
+  "closed": true
+}

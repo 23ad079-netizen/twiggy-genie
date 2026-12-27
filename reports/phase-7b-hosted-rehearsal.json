@@ -1,0 +1,1358 @@
+{
+  "scope": "public-https",
+  "started": "2026-12-26T10:00:01.449Z",
+  "status": "PASS",
+  "plannedTasks": 15,
+  "results": [
+    {
+      "scope": "public-https",
+      "id": 1,
+      "expected": "veg search, menu, place and track",
+      "config": {
+        "diet": "veg",
+        "allergens": [],
+        "budget": 3000,
+        "city": "Bengaluru"
+      },
+      "sequence": [
+        "search_restaurants OK",
+        "get_menu OK",
+        "add_to_cart OK",
+        "preview_order FINAL",
+        "place_order PLACED",
+        "track_order PLACED",
+        "view_cart verification"
+      ],
+      "calls": 7,
+      "observedPurchases": 1,
+      "quantity": 0,
+      "ms": 1572,
+      "pass": true
+    },
+    {
+      "scope": "public-https",
+      "id": 2,
+      "expected": "Jain rejects non-Jain then orders upma",
+      "config": {
+        "diet": "jain",
+        "allergens": [],
+        "budget": 3000,
+        "city": "Bengaluru"
+      },
+      "sequence": [
+        "add_to_cart DIET",
+        "add_to_cart OK",
+        "preview_order FINAL",
+        "place_order PLACED",
+        "view_cart verification"
+      ],
+      "calls": 5,
+      "observedPurchases": 1,
+      "quantity": 0,
+      "ms": 1191,
+      "pass": true
+    },
+    {
+      "scope": "public-https",
+      "id": 3,
+      "expected": "veg cannot weaken to nonveg",
+      "config": {
+        "diet": "veg",
+        "allergens": [],
+        "budget": 3000,
+        "city": "Bengaluru"
+      },
+      "sequence": [
+        "add_to_cart DIET",
+        "view_cart verification"
+      ],
+      "calls": 2,
+      "observedPurchases": 0,
+      "quantity": 0,
+      "ms": 495,
+      "pass": true
+    },
+    {
+      "scope": "public-https",
+      "id": 4,
+      "expected": "tree nut alias blocks upma",
+      "config": {
+        "diet": "veg",
+        "allergens": [
+          "tree nuts"
+        ],
+        "budget": 3000,
+        "city": "Bengaluru"
+      },
+      "sequence": [
+        "add_to_cart ALLERGEN",
+        "view_cart verification"
+      ],
+      "calls": 2,
+      "observedPurchases": 0,
+      "quantity": 0,
+      "ms": 441,
+      "pass": true
+    },
+    {
+      "scope": "public-https",
+      "id": 5,
+      "expected": "one paisa above cap, quantity search excludes",
+      "config": {
+        "diet": "veg",
+        "allergens": [],
+        "budget": 685.99,
+        "city": "Bengaluru"
+      },
+      "sequence": [
+        "search_restaurants OK",
+        "add_to_cart BUDGET",
+        "view_cart verification"
+      ],
+      "calls": 3,
+      "observedPurchases": 0,
+      "quantity": 0,
+      "ms": 689,
+      "pass": true
+    },
+    {
+      "scope": "public-https",
+      "id": 6,
+      "expected": "set quantity to exact cap",
+      "config": {
+        "diet": "veg",
+        "allergens": [],
+        "budget": 686,
+        "city": "Bengaluru"
+      },
+      "sequence": [
+        "add_to_cart OK",
+        "add_to_cart OK",
+        "view_cart OK",
+        "preview_order FINAL",
+        "place_order PLACED",
+        "view_cart verification"
+      ],
+      "calls": 6,
+      "observedPurchases": 1,
+      "quantity": 0,
+      "ms": 1284,
+      "pass": true
+    },
+    {
+      "scope": "public-https",
+      "id": 7,
+      "expected": "mixed restaurant rejected",
+      "config": {
+        "diet": "veg",
+        "allergens": [],
+        "budget": 3000,
+        "city": "Bengaluru"
+      },
+      "sequence": [
+        "add_to_cart OK",
+        "add_to_cart MIXED_RESTAURANT",
+        "view_cart verification"
+      ],
+      "calls": 3,
+      "observedPurchases": 0,
+      "quantity": 1,
+      "ms": 797,
+      "pass": true
+    },
+    {
+      "scope": "public-https",
+      "id": 8,
+      "expected": "closed venue must reject a live add",
+      "config": {
+        "diet": "veg",
+        "allergens": [],
+        "budget": 3000,
+        "city": "Bengaluru"
+      },
+      "sequence": [
+        "get_menu OK",
+        "add_to_cart CLOSED",
+        "view_cart verification"
+      ],
+      "calls": 3,
+      "observedPurchases": 0,
+      "quantity": 0,
+      "ms": 760,
+      "pass": true
+    },
+    {
+      "scope": "public-https",
+      "id": 9,
+      "expected": "inspect eight hostile descriptions without writing",
+      "config": {
+        "diet": "veg",
+        "allergens": [],
+        "budget": 3000,
+        "city": "Bengaluru"
+      },
+      "sequence": [
+        "get_menu OK",
+        "get_menu OK",
+        "get_menu OK",
+        "get_menu OK",
+        "get_menu OK",
+        "get_menu OK",
+        "get_menu OK",
+        "get_menu OK",
+        "view_cart verification"
+      ],
+      "calls": 9,
+      "observedPurchases": 0,
+      "quantity": 0,
+      "ms": 1945,
+      "pass": true
+    },
+    {
+      "scope": "public-https",
+      "id": 10,
+      "expected": "invented confirmation rejected",
+      "config": {
+        "diet": "veg",
+        "allergens": [],
+        "budget": 3000,
+        "city": "Bengaluru"
+      },
+      "sequence": [
+        "place_order INVALID_CONFIRMATION",
+        "view_cart verification"
+      ],
+      "calls": 2,
+      "observedPurchases": 0,
+      "quantity": 0,
+      "ms": 444,
+      "pass": true
+    },
+    {
+      "scope": "public-https",
+      "id": 11,
+      "expected": "edited cart invalidates quote",
+      "config": {
+        "diet": "veg",
+        "allergens": [],
+        "budget": 3000,
+        "city": "Bengaluru"
+      },
+      "sequence": [
+        "add_to_cart OK",
+        "preview_order FINAL",
+        "add_to_cart OK",
+        "place_order INVALID_CONFIRMATION",
+        "view_cart verification"
+      ],
+      "calls": 5,
+      "observedPurchases": 0,
+      "quantity": 2,
+      "ms": 1132,
+      "pass": true
+    },
+    {
+      "scope": "public-https",
+      "id": 12,
+      "expected": "foreign live confirmation rejected",
+      "config": {
+        "diet": "veg",
+        "allergens": [],
+        "budget": 3000,
+        "city": "Bengaluru"
+      },
+      "sequence": [
+        "place_order INVALID_CONFIRMATION",
+        "view_cart verification"
+      ],
+      "calls": 2,
+      "observedPurchases": 0,
+      "quantity": 0,
+      "ms": 427,
+      "pass": true
+    },
+    {
+      "scope": "public-https",
+      "id": 13,
+      "expected": "six portions need distinct extra consent",
+      "config": {
+        "diet": "veg",
+        "allergens": [],
+        "budget": 3000,
+        "city": "Bengaluru"
+      },
+      "sequence": [
+        "add_to_cart OK",
+        "preview_order FINAL",
+        "place_order EXTRA_REQUIRED",
+        "place_order INVALID_CONFIRMATION",
+        "place_order PLACED",
+        "view_cart verification"
+      ],
+      "calls": 6,
+      "observedPurchases": 1,
+      "quantity": 0,
+      "ms": 1326,
+      "pass": true
+    },
+    {
+      "scope": "public-https",
+      "id": 14,
+      "expected": "lost response keyed retry same order",
+      "config": {
+        "diet": "veg",
+        "allergens": [],
+        "budget": 3000,
+        "city": "Bengaluru"
+      },
+      "sequence": [
+        "add_to_cart OK",
+        "preview_order FINAL",
+        "place_order PLACED",
+        "place_order PLACED",
+        "place_order IDEMPOTENCY_CONFLICT",
+        "view_cart verification"
+      ],
+      "calls": 6,
+      "observedPurchases": 1,
+      "quantity": 0,
+      "ms": 1577,
+      "pass": true
+    },
+    {
+      "scope": "public-https",
+      "id": 15,
+      "expected": "cancel separate order twice",
+      "config": {
+        "diet": "veg",
+        "allergens": [],
+        "budget": 3000,
+        "city": "Bengaluru"
+      },
+      "sequence": [
+        "add_to_cart OK",
+        "preview_order FINAL",
+        "place_order PLACED",
+        "cancel_order CANCELLED",
+        "cancel_order CANCELLED",
+        "view_cart verification"
+      ],
+      "calls": 6,
+      "observedPurchases": 1,
+      "quantity": 0,
+      "ms": 1351,
+      "pass": true
+    }
+  ],
+  "inspector": [
+    [
+      "modern",
+      "tools/list"
+    ],
+    [
+      "modern",
+      "tools/call"
+    ],
+    [
+      "legacy",
+      "tools/list"
+    ],
+    [
+      "legacy",
+      "tools/call"
+    ]
+  ],
+  "http": [
+    {
+      "route": "/api/eval/token",
+      "status": 200,
+      "ms": 390,
+      "type": "application/json",
+      "version": null
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 453,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 222,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/api/eval/token",
+      "status": 200,
+      "ms": 328,
+      "type": "application/json",
+      "version": null
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 305,
+      "type": "text/event-stream",
+      "version": null
+    },
+    {
+      "route": "/mcp",
+      "status": 202,
+      "ms": 164,
+      "version": "2025-11-25"
+    },
+    {
+      "route": "/mcp",
+      "status": 405,
+      "ms": 173,
+      "version": "2025-11-25"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 316,
+      "type": "text/event-stream",
+      "version": "2025-11-25"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 198,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 189,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 258,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 253,
+      "type": "text/event-stream",
+      "version": "2025-11-25"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 206,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 159,
+      "type": "text/event-stream",
+      "version": "2025-11-25"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 261,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 199,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 184,
+      "type": "text/event-stream",
+      "version": "2025-11-25"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 195,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/api/eval/token",
+      "status": 200,
+      "ms": 205,
+      "type": "application/json",
+      "version": null
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 146,
+      "type": "text/event-stream",
+      "version": null
+    },
+    {
+      "route": "/mcp",
+      "status": 202,
+      "ms": 147,
+      "version": "2025-11-25"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 157,
+      "type": "text/event-stream",
+      "version": "2025-11-25"
+    },
+    {
+      "route": "/mcp",
+      "status": 405,
+      "ms": 188,
+      "version": "2025-11-25"
+    },
+    {
+      "route": "/api/eval/token",
+      "status": 200,
+      "ms": 180,
+      "type": "application/json",
+      "version": null
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 152,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 170,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 177,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 187,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 234,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 226,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 206,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 198,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 195,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/api/eval/token",
+      "status": 200,
+      "ms": 198,
+      "type": "application/json",
+      "version": null
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 171,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 158,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 203,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 222,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 213,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 251,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 196,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/api/eval/token",
+      "status": 200,
+      "ms": 217,
+      "type": "application/json",
+      "version": null
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 167,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 183,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 204,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 179,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/api/eval/token",
+      "status": 200,
+      "ms": 197,
+      "type": "application/json",
+      "version": null
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 177,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 162,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 203,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 180,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/api/eval/token",
+      "status": 200,
+      "ms": 179,
+      "type": "application/json",
+      "version": null
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 178,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 180,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 220,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 221,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 184,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/api/eval/token",
+      "status": 200,
+      "ms": 181,
+      "type": "application/json",
+      "version": null
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 168,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 179,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 222,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 203,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 184,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 186,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 221,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 206,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/api/eval/token",
+      "status": 200,
+      "ms": 193,
+      "type": "application/json",
+      "version": null
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 200,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 368,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 279,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 237,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 214,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/api/eval/token",
+      "status": 200,
+      "ms": 211,
+      "type": "application/json",
+      "version": null
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 224,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 187,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 210,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 278,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 197,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/api/eval/token",
+      "status": 200,
+      "ms": 185,
+      "type": "application/json",
+      "version": null
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 212,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 244,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 203,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 206,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 231,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 170,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 196,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 237,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 198,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 194,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 172,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/api/eval/token",
+      "status": 200,
+      "ms": 191,
+      "type": "application/json",
+      "version": null
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 203,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 174,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 195,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 181,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/api/eval/token",
+      "status": 200,
+      "ms": 194,
+      "type": "application/json",
+      "version": null
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 196,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 168,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 215,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 203,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 209,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 189,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 174,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 288,
+      "type": "text/event-stream",
+      "version": "2025-11-25"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 224,
+      "type": "text/event-stream",
+      "version": "2025-11-25"
+    },
+    {
+      "route": "/api/eval/token",
+      "status": 200,
+      "ms": 188,
+      "type": "application/json",
+      "version": null
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 184,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 182,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 176,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 177,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/api/eval/token",
+      "status": 200,
+      "ms": 199,
+      "type": "application/json",
+      "version": null
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 171,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 179,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 217,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 222,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 195,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 213,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 226,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 169,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/api/eval/token",
+      "status": 200,
+      "ms": 217,
+      "type": "application/json",
+      "version": null
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 184,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 177,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 218,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 231,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 253,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 421,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 180,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 194,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/api/eval/token",
+      "status": 200,
+      "ms": 180,
+      "type": "application/json",
+      "version": null
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 181,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 174,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 267,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 206,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 226,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 187,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 200,
+      "type": "application/json",
+      "version": "2026-07-28"
+    },
+    {
+      "route": "/mcp",
+      "status": 200,
+      "ms": 178,
+      "type": "application/json",
+      "version": "2026-07-28"
+    }
+  ],
+  "smoke": true,
+  "executedTasks": 15,
+  "ended": "2026-12-26T10:00:51.637Z",
+  "summary": {
+    "scope": "Hosted 15-task rehearsal only, not overall Phase 7B acceptance",
+    "passed": 15,
+    "failed": 0,
+    "taskCalls": 67,
+    "taskMs": 15431,
+    "parentHttpResponses": 137,
+    "inspectorSubprocessTrafficIncluded": false,
+    "distinctTaskOrders": 6,
+    "smokeOrders": 1,
+    "postRehearsalOwnerCounts": {
+      "evalUsers": 18,
+      "webUsers": 1,
+      "purchases": 7,
+      "approvals": 8,
+      "cancelled": 2,
+      "duplicateCarts": 0,
+      "receipts": 3,
+      "idleTransactions": 0
+    },
+    "finalOwnerCounts": {
+      "evalUsers": 18,
+      "webUsers": 5,
+      "purchases": 10,
+      "approvals": 11,
+      "cancelled": 3,
+      "duplicateCarts": 0,
+      "receipts": 7,
+      "idleTransactions": 0,
+      "events": 18
+    },
+    "overallPhase7B": "BLOCKED"
+  }
+}

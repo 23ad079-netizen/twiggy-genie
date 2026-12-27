@@ -1,0 +1,25 @@
+node_modules/
+dist/
+coverage/
+.env*
+!.env.example
+*.log
+*.tmp
+*.local
+*.tsbuildinfo
+.vercel/
+probes/phase-1/pgdata*/
+*.pem
+*.key
+*.dump
+*.sql.gz
+# Local seed distribution pending rights review
+/dishes.csv
+/dishes.json
+/restaurants.csv
+/restaurants.json
+/intents.json
+/reports/phase-1b-local/.cache/
+/.twiggy/
+# Local Phase 1 probe workspace, Node binaries and local env files
+/probes/

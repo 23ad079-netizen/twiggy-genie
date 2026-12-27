@@ -1,0 +1,87 @@
+[
+  {
+    "path": "/",
+    "status": 200,
+    "type": "text/html; charset=utf-8",
+    "ms": 86
+  },
+  {
+    "path": "/assets/index-Jv-_-rx_.js",
+    "status": 200,
+    "type": "application/javascript; charset=utf-8",
+    "ms": 28
+  },
+  {
+    "path": "/probe/deep",
+    "status": 200,
+    "type": "text/html; charset=utf-8",
+    "ms": 15
+  },
+  {
+    "path": "/assets/index-Jv-_-rx_.js",
+    "status": 200,
+    "type": "application/javascript; charset=utf-8",
+    "ms": 14
+  },
+  {
+    "path": "/health/live",
+    "status": 200,
+    "type": "application/json; charset=utf-8",
+    "ms": 2488,
+    "runtime": "v24.24.0"
+  },
+  {
+    "path": "/health/ready",
+    "status": 200,
+    "type": "application/json; charset=utf-8",
+    "ms": 2229,
+    "runtime": "v24.24.0"
+  },
+  {
+    "path": "/mcp",
+    "status": 401,
+    "type": "application/json; charset=utf-8",
+    "ms": 2229
+  },
+  {
+    "path": "/api/cart",
+    "status": 401,
+    "type": "application/json; charset=utf-8",
+    "ms": 2375
+  },
+  {
+    "path": "/api/eval/token",
+    "status": 400,
+    "type": "application/json; charset=utf-8",
+    "ms": 2310
+  },
+  {
+    "path": "/api/eval/token",
+    "status": 200,
+    "type": "application/json; charset=utf-8",
+    "ms": 2394
+  },
+  {
+    "path": "/api/cart",
+    "status": 200,
+    "type": "application/json; charset=utf-8",
+    "ms": 2424
+  },
+  {
+    "path": "/api/nested",
+    "status": 200,
+    "type": "application/json; charset=utf-8",
+    "ms": 9655
+  },
+  {
+    "path": "/api/stream",
+    "status": 200,
+    "type": "text/event-stream; charset=utf-8",
+    "ms": 2344
+  },
+  {
+    "distinctBoots": 2,
+    "nestedSubjectMatches": true,
+    "streamCancelled": true
+  }
+]

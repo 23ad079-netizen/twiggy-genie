@@ -1,0 +1,25 @@
+v24.24.0
+11.13.0
+
+> twiggy-genie@0.0.0 test:integrity
+> node scripts/integrity.mjs
+
+74 unchanged baseline hashes
+Direct pins and workspace links match lock. Installed versions checked: false
+integrity 0
+Source boundaries and rejection controls passed
+boundary 0
+vite v8.4.5 building client environment for production...
+transforming...
+✓ 105 modules transformed.
+rendering chunks...
+computing gzip size...
+apps/web/dist/index.html                 0.22 kB │ gzip:  0.18 kB
+apps/web/dist/assets/index-CXWLRdyE.js  98.23 kB │ gzip: 28.47 kB
+
+✓ built in 157ms
+web 0
+Bundle scan passed 2 files
+scan 0
+E83E88B535AC3157CC8A2E077767B769CECA00084667F58A69191C32521F621A
+enu,$.view_cart,$.add_to_cart,$.preview_order,$.place_order,$.track_order,$.cancel_order,document.getElementById(`root`)?.setAttribute(`data-diet-count`,String(mv.options.length));

@@ -1,0 +1,14 @@
+[
+  {
+    "kind": "control-long",
+    "exit": 0,
+    "warning": true,
+    "shutdownMs": 30039
+  },
+  {
+    "kind": "control-bounded",
+    "exit": 0,
+    "warning": false,
+    "shutdownMs": 4528
+  }
+]

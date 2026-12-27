@@ -1,0 +1,293 @@
+diff --git a/apps/server/src/agent/controller.ts b/apps/server/src/agent/controller.ts
+index f79a502..7746c63 100644
+--- a/apps/server/src/agent/controller.ts
++++ b/apps/server/src/agent/controller.ts
+@@ -19,12 +19,13 @@ export async function control(
+   clock?: () => Date,
+   plan: Planner = provider(db, env),
+   displayedVersion?: number,
++  observe?: (event: string, child?: string) => void,
+ ) {
+   const origin = env.PUBLIC_ORIGIN
+   if (!origin) throw new Problem(503, 'MCP_ORIGIN')
+   if (env.INTERNAL_MCP_URL && env.INTERNAL_MCP_URL !== origin + '/mcp')
+     throw new Problem(503, 'MCP_ORIGIN')
+-  const client = await connect(origin, t.token, signal, emit)
++  const client = await connect(origin, t.token, signal, emit, observe)
+   const { call } = client
+   const say = (text: string) => {
+     emit('text_delta', { text })
+@@ -62,6 +63,11 @@ export async function control(
+     t.version = cart.version
+     const previous = t.context
+     t.context = { session: previous.session, ...(previous.order ? { order: previous.order } : {}) }
++    const empty =
++      !cart.items.length &&
++      !cart.policy_blocked &&
++      cart.blockers.length === 1 &&
++      cart.blockers[0] === 'EMPTY_CART'
+     const cartEvent = (value: Cart) => emit('cart_changed', { cart: value })
+     if (block) {
+       cartEvent(cart)
+@@ -80,11 +86,13 @@ export async function control(
+         env,
+         clock,
+       )
++      observe?.('placement_requested')
+       const result = await call('place_order', {
+         confirmation_id: secret,
+         approved: true,
+         request_id: t.key,
+       })
++      observe?.('placement_returned')
+       if (result.result === 'EXTRA_REQUIRED') return await show(result.quote)
+       t.context.order = result.order.order_id
+       t.focus = null
+@@ -103,6 +111,7 @@ export async function control(
+     }
+     if (/^(show (my )?cart|cart|view cart)$/.test(text) || !text || resolving) {
+       cartEvent(cart)
++      if (empty) return say('Your cart is empty. What would you like to find?')
+       return say(
+         cart.blockers.length || cart.policy_blocked
+           ? 'Your cart needs changes before checkout. Which item should I change?'
+diff --git a/apps/server/src/agent/mcp-client.ts b/apps/server/src/agent/mcp-client.ts
+index 1d1ed4d..a077514 100644
+--- a/apps/server/src/agent/mcp-client.ts
++++ b/apps/server/src/agent/mcp-client.ts
+@@ -2,7 +2,13 @@ import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/cli
+ import { tools, type ToolName, type ToolOutput, type ToolInput } from '@twiggy/contracts'
+ import { Problem } from '../auth/credentials.ts'
+ export type Emit = (type: string, value: object) => void
+-export async function connect(origin: string, token: string, signal: AbortSignal, emit: Emit) {
++export async function connect(
++  origin: string,
++  token: string,
++  signal: AbortSignal,
++  emit: Emit,
++  observe?: (event: string, child?: string) => void,
++) {
+   const endpoint = new URL('/mcp', origin)
+   if (
+     endpoint.origin !== origin ||
+@@ -15,7 +21,7 @@ export async function connect(origin: string, token: string, signal: AbortSignal
+     fetch: async (input, init) => {
+       if (new URL(input instanceof Request ? input.url : input).href !== endpoint.href)
+         throw new Problem(503, 'MCP_ORIGIN')
+-      return fetch(input, {
++      const response = await fetch(input, {
+         ...init,
+         signal: AbortSignal.any([
+           signal,
+@@ -24,6 +30,8 @@ export async function connect(origin: string, token: string, signal: AbortSignal
+         ]),
+         redirect: 'error',
+       })
++      observe?.('nested_response', response.headers.get('x-request-id') ?? undefined)
++      return response
+     },
+   })
+   try {
+diff --git a/apps/server/src/app.ts b/apps/server/src/app.ts
+index 4fd6159..24228ff 100644
+--- a/apps/server/src/app.ts
++++ b/apps/server/src/app.ts
+@@ -16,6 +16,7 @@ import { bearer, issue, resolveGrant, revoke, unauthorized, type Principal } fro
+ import { reserve } from './auth/limits.ts'
+ import { createProfile, readProfile, updateProfile, endShopping } from './profiles.ts'
+ 
++const boot = randomUUID()
+ const seconds = (max: number) => z.coerce.number().int().min(1).max(max).default(max)
+ export function settings(source: NodeJS.ProcessEnv) {
+   const config = z
+@@ -72,12 +73,43 @@ export function application(
+     res
+       .cookie(name, raw, { ...options, maxAge: cfg.SESSION_TTL * 1000 })
+       .set('X-CSRF-Token', csrf(raw))
++  const trace = source.TRANSPORT_DIAGNOSTICS === '1' ? console.debug.bind(console) : undefined
+   const app = express()
+   app.disable('x-powered-by')
+   app.disable('etag')
+   app.use((req, res, next) => {
+     const request_id = randomUUID()
+     res.locals.request_id = request_id
++    if (
++      trace &&
++      (req.path === '/mcp' ||
++        req.path === '/api/chat' ||
++        req.path === '/api/mcp-token' ||
++        req.path === '/api/logout' ||
++        /^\/api\/orders\/[^/]+\/events$/.test(req.path))
++    ) {
++      const start = performance.now()
++      let remaining = 24
++      const observe = (event: string, child?: string) => {
++        if (remaining-- <= 0) return
++        try {
++          trace({
++            boot,
++            request_id,
++            event,
++            ms: Math.round(performance.now() - start),
++            ...(child && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(child)
++              ? { child }
++              : {}),
++          })
++        } catch {
++          /* A failed diagnostic sink must not affect a request. */
++        }
++      }
++      res.locals.observe = observe
++      res.once('close', () => observe(res.writableFinished ? 'finished_close' : 'premature_close'))
++      res.once('finish', () => observe('finished'))
++    }
+     res.set({
+       'Cache-Control': 'no-store',
+       'X-Content-Type-Options': 'nosniff',
+diff --git a/apps/server/src/routes/chat.ts b/apps/server/src/routes/chat.ts
+index be7c085..d776b2b 100644
+--- a/apps/server/src/routes/chat.ts
++++ b/apps/server/src/routes/chat.ts
+@@ -30,6 +30,7 @@ export function chat(
+         res.write(JSON.stringify(ChatEvent.parse({ type, turn_id: input.turn_id, ...data })) + '\n')
+     }
+     if (claimed.replay) {
++      res.locals.observe?.('turn_replay')
+       send('recovery', claimed.replay)
+       send('done', {})
+       res.end()
+@@ -37,7 +38,10 @@ export function chat(
+     }
+     const t = claimed.turn
+     const abort = new AbortController()
+-    const timer = setTimeout(() => abort.abort(), 24000)
++    const timer = setTimeout(() => {
++      abort.abort()
++      res.locals.observe?.('chat_deadline')
++    }, 24000)
+     res.once('close', () => abort.abort())
+     if (res.destroyed || req.aborted) abort.abort()
+     const queue: [string, object][] = []
+@@ -57,9 +61,11 @@ export function chat(
+         clock,
+         planner,
+         input.cart_version,
++        res.locals.observe,
+       )
+       abort.signal.throwIfAborted()
+       await finish(db, t, summary)
++      res.locals.observe?.('turn_committed')
+       for (const [type, data] of queue) {
+         if (type === 'text_delta' && 'text' in data && typeof data.text === 'string') {
+           for (const text of data.text.match(/\S+\s*/g) ?? []) send(type, { text })
+@@ -72,6 +78,7 @@ export function chat(
+       send('error', { code })
+     } finally {
+       clearTimeout(timer)
++      res.locals.observe?.('chat_timer_cleared')
+       send('done', {})
+       res.end()
+     }
+diff --git a/apps/server/src/routes/orders.ts b/apps/server/src/routes/orders.ts
+index 90a78ca..09adb34 100644
+--- a/apps/server/src/routes/orders.ts
++++ b/apps/server/src/routes/orders.ts
+@@ -55,6 +55,7 @@ export function orders(
+     const stop = new AbortController()
+     const timer = setTimeout(() => {
+       stop.abort()
++      res.locals.observe?.('stream_deadline')
+       res.end()
+     }, 20000)
+     res.once('close', () => stop.abort())
+@@ -70,6 +71,7 @@ export function orders(
+       )) {
+         if (stop.signal.aborted) break
+         if (!res.headersSent) res.type('text/event-stream')
++        res.locals.observe?.('history_event')
+         res.write(
+           `id: ${event.seq}\nevent: status\ndata: ${JSON.stringify(OrderEvent.parse(event))}\n\n`,
+         )
+@@ -81,6 +83,7 @@ export function orders(
+       res.end()
+     } finally {
+       clearTimeout(timer)
++      res.locals.observe?.('stream_timer_cleared')
+     }
+   })
+ }
+diff --git a/apps/web/src/App.jsx b/apps/web/src/App.jsx
+index 05344ac..b843fa2 100644
+--- a/apps/web/src/App.jsx
++++ b/apps/web/src/App.jsx
+@@ -205,11 +205,13 @@ function Basket({ cart, name, send, busy, profile, quote, clear }) {
+       {cart.policy_blocked && (
+         <p role="alert">Ordering paused. Clarify your restrictions with Genie.</p>
+       )}
+-      {cart.blockers.map((x) => (
+-        <p role="alert" key={x}>
+-          {x}
+-        </p>
+-      ))}
++      {cart.blockers
++        .filter((code) => code !== 'EMPTY_CART')
++        .map((x) => (
++          <p role="alert" key={x}>
++            {x}
++          </p>
++        ))}
+       {!!view.items.length && (
+         <React.Fragment>
+           <p className="row">
+@@ -290,7 +292,15 @@ function App() {
+   const context = useRef({}),
+     lock = useRef(false),
+     bottom = useRef(null),
+-    input = useRef(null)
++    input = useRef(null),
++    cartButton = useRef(null),
++    backButton = useRef(null),
++    previousPanel = useRef('')
++  useEffect(() => {
++    if (panel === 'cart') backButton.current?.focus()
++    else if (previousPanel.current === 'cart') cartButton.current?.focus()
++    previousPanel.current = panel
++  }, [panel])
+   const sync = useCallback(async () => {
+     const [c, w] = await Promise.all([api('cart'), api('workspace')])
+     context.current = { conversation_id: w.conversation_id, revision: w.revision }
+@@ -465,7 +475,7 @@ function App() {
+               <small>YOUR FOOD ASSISTANT</small>
+               <h2>Chat with Genie</h2>
+             </div>
+-            <button type="button" className="mobile" onClick={() => open('cart')}>
++            <button type="button" ref={cartButton} className="mobile" onClick={() => open('cart')}>
+               Cart · {money(cart.total)}
+             </button>
+           </div>
+@@ -487,7 +497,15 @@ function App() {
+                 </h1>
+                 <p>Tell me a dish, a budget or a spice preference.</p>
+                 {['Find dosa', 'Find pizza under ₹300', 'Show cart'].map((x) => (
+-                  <button type="button" key={x} onClick={() => send(x)} disabled={busy}>
++                  <button
++                    type="button"
++                    key={x}
++                    onClick={() => {
++                      input.current?.focus()
++                      send(x)
++                    }}
++                    disabled={busy}
++                  >
+                     {x} ↗
+                   </button>
+                 ))}
+@@ -558,7 +576,7 @@ function App() {
+           <small>Simulated ordering · No real payment or delivery</small>
+         </section>
+         <div className={'rail ' + (panel === 'cart' ? 'visible' : '')}>
+-          <button type="button" className="mobile" onClick={() => open('')}>
++          <button type="button" ref={backButton} className="mobile" onClick={() => open('')}>
+             ← Back to chat
+           </button>
+           {!quote && id && <Track key={id} id={id} busy={busy} run={run} />}

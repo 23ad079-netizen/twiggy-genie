@@ -1,0 +1,9 @@
+Local only • Node 24.24.0 • PostgreSQL 18.4 • headless installed Chrome • disposable database
+PASS typecheck (TypeScript sources), four-workspace build, bundle scan 4 files, direct pins and installed versions, 73 unchanged baseline hashes and updated trace pin.
+PASS lint and source boundaries. Final targeted lint on 89 files had zero warnings or errors. Style information remains.
+PASS test:contracts 14, test:web 3. Fragmented UTF-8, invalid framing, foreign turn, duplicate end, secret field, stale and expired display.
+PASS test:agent scripted nested HTTP 92 + 113 requests. Fresh approval after app recreation 363 ms. Refusal, yes without displayed quote, stale revision, wrong display, lost envelope, shared reservations, cooldown, stale lease, model denial, post-commit cut and recovery.
+PASS test:browser. Restricted role before delta 9 denials. After delta quota reservation succeeded, turn fence write, envelope ciphertext overwrite, catalogue price update and order deletion denied.
+Chrome sequence: deep link > signup > profile update > focus and Tab > ambiguous question > exact add > inert HTML restaurant text and visible MCP activity > quantity > less spicy swap > remove > ordinary preview > second frame refuses > stale approval removed > new review with updated address > double click > one placement > forced stream closure > Last-Event-ID 1 > cancellation > reload > 375px cart drawer > six portions > EXTRA > cut receipt > refresh latest purchase > logout and 401 > isolated second user > original login.
+Final independent disposable DB counts: 2 orders, 1 cancelled, 3 approval events, 0 unrevoked GENIE grants. 78 nested MCP HTTP requests including protocol traffic. Generated role and database removed, cluster stopped.
+Screenshots phase-9-welcome.png, phase-9-approve.png and phase-9-mobile-review.png. Synthetic fixture only. No provider or hosted requests during this verification.

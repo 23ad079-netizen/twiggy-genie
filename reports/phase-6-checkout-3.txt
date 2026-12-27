@@ -1,0 +1,56 @@
+
+> twiggy-genie@0.0.0 test:checkout
+> node scripts/database.mjs checkout
+
+A before {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+A after {"cart":"CHECKED_OUT","stages":"FINAL:USED","approvals":1,"purchases":1,"items":1,"history":"PLACED","receipts":"PLACED","linked":null}
+PASS 1 preview, version, ownership, authentication, CSRF, forged totals, missing and invented secret, ordinary atomic purchase
+PASS 2 used, conflicting and foreign replay rejected, lost response recovered via body key
+PASS 3 immutable approved amounts, destination and item content after profile and catalogue edits
+PASS 4 supersession, explicit refusal, void, exclusive expiry, edited cart and profile
+D before {"cart":"ACTIVE","stages":"FINAL:VOID,FINAL:VOID,FINAL:EXPIRED,FINAL:VOID,FINAL:VOID,FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+D after {"cart":"ACTIVE","stages":"FINAL:VOID,FINAL:VOID,FINAL:EXPIRED,FINAL:VOID,FINAL:VOID,FINAL:VOID","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+PASS 5 observed price mismatch, restoration before or after denial, closure and stock
+PASS 6 database guard plus tampered snapshot and fabricated EXTRA parent rejected
+PASS 7 failed swap commits new exclusion, concrete blocker despite false flag, unresolved policy
+B before 199999 {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+B after 199999 {"cart":"CHECKED_OUT","stages":"FINAL:USED","approvals":1,"purchases":1,"items":1,"history":"PLACED","receipts":"PLACED","linked":null}
+PASS 8 synthetic threshold paise 199999
+B before 200000 {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+B after 200000 {"cart":"CHECKED_OUT","stages":"FINAL:USED","approvals":1,"purchases":1,"items":1,"history":"PLACED","receipts":"PLACED","linked":null}
+PASS 9 synthetic threshold paise 200000
+B before 200001 {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+B first {"cart":"ACTIVE","stages":"FINAL:USED,EXTRA:LIVE","approvals":1,"purchases":0,"items":0,"history":null,"receipts":"EXTRA_REQUIRED","linked":true}
+B after 200001 {"cart":"CHECKED_OUT","stages":"FINAL:USED,EXTRA:USED","approvals":2,"purchases":1,"items":1,"history":"PLACED","receipts":"EXTRA_REQUIRED,PLACED","linked":true}
+PASS 10 synthetic threshold paise 200001
+PASS 11 real D0001 x6, explicit EXTRA required, shared expiry, budget beats second approval and fresh success
+C before {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+C responses [ 200, 200 ]
+C after {"cart":"CHECKED_OUT","stages":"FINAL:USED","approvals":1,"purchases":1,"items":1,"history":"PLACED","receipts":"PLACED","linked":null}
+PASS 12 concurrent same-key recovery
+C before {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+C responses [ 200, 409 ]
+C after {"cart":"CHECKED_OUT","stages":"FINAL:USED","approvals":1,"purchases":1,"items":1,"history":"PLACED","receipts":"PLACED","linked":null}
+PASS 13 distinct keys race one consumption
+serialized {"cart":"CHECKED_OUT","stages":"FINAL:USED","approvals":1,"purchases":1,"items":1,"history":"PLACED","receipts":null,"linked":null}
+PASS 14 placement vs versioned edit
+serialized {"cart":"CHECKED_OUT","stages":"FINAL:USED","approvals":1,"purchases":1,"items":1,"history":"PLACED","receipts":null,"linked":null}
+PASS 15 placement vs profile cap
+rollback approval_events {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+PASS 16 full rollback at approval_events
+rollback order_items {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+PASS 17 full rollback at order_items
+rollback order_status_history {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+PASS 18 full rollback at order_status_history
+rollback requests {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+PASS 19 full rollback at requests
+PASS 20 retry after rollback creates exactly one purchase
+PASS 21 HOST service attestation without undocumented field
+PASS 22 independent Genie recovery valid
+PASS 23 independent Genie recovery tampered
+PASS 24 independent Genie recovery missing
+PASS 25 independent Genie recovery rotated
+PASS 26 independent Genie recovery expired
+checkout 26 groups passed
+Verified current-run disposable database removed
+exit 0

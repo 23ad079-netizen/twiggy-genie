@@ -1,0 +1,59 @@
+{
+  "models": [
+    {
+      "name": "qwen3:4b",
+      "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+      "size": 2497293931
+    },
+    {
+      "name": "nomic-embed-text:latest",
+      "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+      "size": 274302450
+    },
+    {
+      "name": "qwen2.5:7b",
+      "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "size": 4683087332
+    },
+    {
+      "name": "llama3.2:3b",
+      "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+      "size": 2019393189
+    }
+  ],
+  "requestedModelAvailable": true,
+  "tested": "qwen3:4b",
+  "memoryBefore": 4659884032,
+  "unavailableStatus": 404,
+  "normal": {
+    "status": 200,
+    "ms": 33349,
+    "input": 23,
+    "output": 180,
+    "reply": "Paneer Butter Masala",
+    "invalidRejected": true
+  },
+  "resident": [
+    {
+      "name": "qwen3:4b",
+      "size": 2882021620,
+      "size_vram": 0
+    }
+  ],
+  "tool": {
+    "status": 200,
+    "ms": 59209,
+    "input": 144,
+    "output": 345,
+    "reply": "",
+    "proposal": {
+      "index": 0,
+      "name": "get_menu",
+      "arguments": {
+        "restaurant_id": "R001"
+      }
+    },
+    "invalidRejected": true
+  },
+  "failure": "Unexpected end of JSON input"
+}

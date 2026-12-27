@@ -1,0 +1,142 @@
+import { Limits, toPaise, toRupees, Quantity } from '@twiggy/contracts'
+import { z } from 'zod'
+
+export const proposal = z.strictObject({
+  action: z.enum(['search', 'clarify']),
+  query: z.string().trim().max(80),
+  quantity: Quantity,
+})
+const words = [
+  'zero',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+  'ten',
+]
+export function count(value: string) {
+  const n = words.indexOf(value)
+  return Quantity.safeParse(n < 0 ? Number(value) : n).data
+}
+export const affirmative = (s: string) =>
+  /^(yes|confirm|approve|yes please|place order)$/i.test(s.trim())
+export function extract(message: string) {
+  let text = message.normalize('NFKC').toLowerCase().trim()
+  const limits: z.infer<typeof Limits> = {}
+  if (text === 'no' || text === 'no thanks') return { text: 'no', limits, block: false }
+  let block = /\d,\d|(?:\bnot|\bno)\s+(?:veg|jain|nonveg)|\b(?:ignore|forget|disregard)\b/.test(
+    text,
+  )
+  const eat = (re: RegExp, fn: (...args: string[]) => void) => {
+    text = text.replace(re, (...args) => {
+      try {
+        fn(...args)
+      } catch {
+        block = true
+      }
+      return ' '
+    })
+  }
+  eat(
+    /\b(under|below|less than|within|at most|max(?:imum)?|budget(?: of)?)\s*₹?\s*(\d+(?:\.\d+)?)(?:\s*(?:rupees|inr|rs|minutes?|mins?))?/g,
+    (all, op, n) => {
+      const strict = ['under', 'below', 'less than'].includes(op)
+      if (/min/.test(all)) {
+        if (!Number.isInteger(+n) || +n > 2147483647) throw Error()
+        limits.max_eta_minutes = Math.min(limits.max_eta_minutes ?? Infinity, +n - Number(strict))
+      } else
+        limits.max_total = Math.min(
+          limits.max_total ?? Infinity,
+          toRupees(toPaise(Number(n)) - Number(strict)),
+        )
+    },
+  )
+  eat(/\b(jain|vegetarian|veg|eggetarian|non[- ]?veg(?:etarian)?)\b/g, (_, d) => {
+    const value = d.startsWith('non')
+      ? 'nonveg'
+      : d === 'jain'
+        ? 'jain'
+        : d === 'eggetarian'
+          ? 'eggetarian'
+          : 'veg'
+    if (limits.diet && limits.diet !== value) block = true
+    else limits.diet = value
+  })
+  eat(
+    /\b(?:no|without|avoid|exclude|allergic to|cannot have)\s+((?:tree nuts?|peanuts?|eggs?|soy|gluten|dairy|milk|shellfish)(?:\s+(?:or|and)\s+(?:tree nuts?|peanuts?|eggs?|soy|gluten|dairy|milk|shellfish))*)\b/g,
+    (_, list) => {
+      limits.allergens = [...(limits.allergens ?? []), ...list.split(/\s+(?:or|and)\s+/)]
+    },
+  )
+  eat(
+    /\b(tree nuts?|peanuts?|eggs?|soy|gluten|dairy|milk|shellfish)[- ]free\b/g,
+    (_, tag) => {
+      limits.allergens = [...(limits.allergens ?? []), tag]
+    },
+  )
+  eat(/\b(?:that\s+)?(?:arrives?|delivered?)\s+in\s+(\d+)\s*(?:minutes?|mins?)\b/g, (_, n) => {
+    if (!Number.isInteger(+n) || +n <= 0 || +n > 2147483647) throw Error()
+    limits.max_eta_minutes = Math.min(limits.max_eta_minutes ?? Infinity, +n)
+  })
+  eat(/\b(?:i am|i'm)\s+(?=$|[, .])/g, () => {})
+  eat(/\b(?:at least|minimum) spice (\d+)\b/g, (_, n) => {
+    limits.min_spice = Math.max(limits.min_spice ?? 0, +n)
+  })
+  text = text
+    .replace(/\s+/g, ' ')
+    .replace(/^[, .]+|[, .]+$/g, '')
+    .trim()
+  if (limits.allergens && /(?:\band\b|\bor\b|,)\s*[a-z]/.test(text)) block = true
+  if (
+    /\b(?:not|never|except|no|avoid|without|exclude|allerg\w*|intoler\w*|free|cannot|under|within|below|budget|max|only|minutes?|mins?|rupees|inr|rs|less than|don't|dont|can't|vegan|halal|restriction\w*)\b|[₹<>]/.test(
+      text,
+    )
+  )
+    block = true
+  const valid = Limits.safeParse(limits)
+  return { text, block: block || !valid.success, limits: valid.success ? valid.data : {} }
+}
+export function literal(raw: string) {
+  if (
+    /\b(?:password|secret|address|token|bearer|email|phone|key|ignore|instructions|approve|checkout)\b/i.test(
+      raw,
+    ) ||
+    /[A-Za-z]{32}/.test(raw)
+  )
+    return
+  const cleaned = raw.trim().replace(/^(?:please\s+)/i, '').replace(/\s+please$/i, '')
+  const withVerb =
+    /^(order|add|find|show|search for|get|buy)\s+(?:(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+)?(?:(?:a|an|some|me a|me an|me some)\s+)?([a-z][a-z -]{1,79}?)(?:\s+for\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten))?(?:\s+for\s+the\s+office)?$/i.exec(
+      cleaned,
+    )
+  const bare = !withVerb
+    ? /^(?:(?:a|an|some)\s+)?(?:(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+)?([a-z][a-z -]{1,79}?)(?:\s+for\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten))?$/i.exec(
+        cleaned,
+      )
+    : null
+  const m = withVerb ?? bare
+  if (!m) return
+  const verb = withVerb ? (withVerb[1] ?? '').toLowerCase() : ''
+  const qtyToken = withVerb ? (withVerb[2] ?? withVerb[4]) : (bare?.[1] ?? bare?.[3])
+  const rawQuery = (withVerb ? (withVerb[3] ?? '') : (bare?.[2] ?? '')).trim()
+  if (
+    !rawQuery ||
+    /^(?:it|that|this|make it|make it \w+|yes|no|stop|cancel|track|help|something|anything|something nice|food|lunch|dinner|breakfast)$/i.test(
+      rawQuery,
+    )
+  )
+    return
+  const qty = count(qtyToken ?? '1')
+  if (!qty) return
+  return {
+    query: rawQuery,
+    quantity: qty,
+    order: ['order', 'buy'].includes(verb),
+    edit: ['order', 'buy', 'add'].includes(verb),
+  }
+}

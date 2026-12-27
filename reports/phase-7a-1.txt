@@ -1,0 +1,59 @@
+v24.24.0
+
+> twiggy-genie@0.0.0 db:start
+> node scripts/database.mjs start
+
+Dedicated PostgreSQL cluster ready, twiggy_dev on loopback port 55439
+npm run db:start exit 0
+
+> twiggy-genie@0.0.0 test:mcp
+> node scripts/database.mjs mcp
+
+PASS two independent evaluator identities, exact eight schemas and annotations [
+  '200//application/json',
+  '202/2025-11-25/',
+  '405/2025-11-25/',
+  '200/2025-11-25/application/json'
+] [
+  '200//text/event-stream',
+  '202/2025-11-25/',
+  '405/2025-11-25/',
+  '200/2025-11-25/text/event-stream'
+]
+PASS legacy 2025-11-25 initialize, 202, list, SSE view
+Verified current-run disposable database removed
+npm run test:mcp exit 0
+
+> twiggy-genie@0.0.0 inspect:mcp
+> node scripts/database.mjs inspector
+
+PASS Inspector modern tools/list [
+  'add_to_cart',
+  'cancel_order',
+  'get_menu',
+  'place_order',
+  'preview_order',
+  'search_restaurants',
+  'track_order',
+  'view_cart'
+]
+PASS Inspector modern tools/call empty persisted evaluator cart
+PASS Inspector legacy tools/list [
+  'add_to_cart',
+  'cancel_order',
+  'get_menu',
+  'place_order',
+  'preview_order',
+  'search_restaurants',
+  'track_order',
+  'view_cart'
+]
+PASS Inspector legacy tools/call empty persisted evaluator cart
+Verified current-run disposable database removed
+npm run inspect:mcp exit 0
+
+> twiggy-genie@0.0.0 db:stop
+> node scripts/database.mjs stop
+
+Stopped dedicated cluster
+npm run db:stop exit 0

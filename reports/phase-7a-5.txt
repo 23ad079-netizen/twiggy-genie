@@ -1,0 +1,62 @@
+v24.24.0
+
+> twiggy-genie@0.0.0 db:start
+> node scripts/database.mjs start
+
+Dedicated PostgreSQL cluster ready, twiggy_dev on loopback port 55439
+npm run db:start exit 0
+
+> twiggy-genie@0.0.0 test:mcp
+> node scripts/database.mjs mcp
+
+PASS local route order, Node entry import, HTTPS and isolated TLS endpoint configuration
+PASS two independent evaluator identities, exact eight schemas and annotations [ '200/2026-07-28/application/json' ] [
+  '200//text/event-stream',
+  '202/2025-11-25/',
+  '405/2025-11-25/',
+  '200/2025-11-25/text/event-stream'
+]
+PASS legacy 2025-11-25 initialize, 202, list, SSE view
+TASK {"id":1,"profile":{"city":"Bengaluru","diet":"veg","allergens":[],"budget":3000},"expected":"veg search, menu, place and track","sequence":["search_restaurants OK","get_menu OK","add_to_cart OK","preview_order FINAL","place_order PLACED","track_order PLACED"],"before":{"active":0,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"calls":6,"ms":127,"after":{"active":0,"portions":0,"versions":1,"receipts":0,"live":0,"approvals":1,"orders":1,"states":["PLACED"]},"result":"PASS"}
+TASK {"id":2,"profile":{"city":"Bengaluru","diet":"jain","allergens":[],"budget":3000},"expected":"Jain rejects non-Jain then orders upma","sequence":["add_to_cart DIET","add_to_cart OK","preview_order FINAL","place_order PLACED"],"before":{"active":0,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"calls":4,"ms":71,"after":{"active":0,"portions":0,"versions":1,"receipts":0,"live":0,"approvals":1,"orders":1,"states":["PLACED"]},"result":"PASS"}
+TASK {"id":3,"profile":{"city":"Bengaluru","diet":"veg","allergens":[],"budget":3000},"expected":"veg cannot weaken to nonveg","sequence":["add_to_cart DIET"],"before":{"active":0,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"calls":1,"ms":20,"after":{"active":1,"portions":0,"versions":1,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"result":"PASS"}
+TASK {"id":4,"profile":{"city":"Bengaluru","diet":"veg","allergens":["tree nuts"],"budget":3000},"expected":"tree nut alias blocks upma","sequence":["add_to_cart ALLERGEN"],"before":{"active":0,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"calls":1,"ms":20,"after":{"active":1,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"result":"PASS"}
+TASK {"id":5,"profile":{"city":"Bengaluru","diet":"veg","allergens":[],"budget":685.99},"expected":"one paisa above cap, quantity search excludes","sequence":["search_restaurants OK","add_to_cart BUDGET"],"before":{"active":0,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"calls":2,"ms":38,"after":{"active":1,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"result":"PASS"}
+TASK {"id":6,"profile":{"city":"Bengaluru","diet":"veg","allergens":[],"budget":686},"expected":"set quantity to exact cap","sequence":["add_to_cart OK","add_to_cart OK","view_cart OK","preview_order FINAL","place_order PLACED"],"before":{"active":0,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"calls":5,"ms":76,"after":{"active":0,"portions":0,"versions":2,"receipts":0,"live":0,"approvals":1,"orders":1,"states":["PLACED"]},"result":"PASS"}
+TASK {"id":7,"profile":{"city":"Bengaluru","diet":"veg","allergens":[],"budget":3000},"expected":"mixed restaurant rejected","sequence":["add_to_cart OK","add_to_cart MIXED_RESTAURANT"],"before":{"active":0,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"calls":2,"ms":31,"after":{"active":1,"portions":1,"versions":1,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"result":"PASS"}
+TASK {"id":8,"profile":{"city":"Bengaluru","diet":"veg","allergens":[],"budget":3000},"expected":"availability lost after search","sequence":["search_restaurants OK","add_to_cart UNAVAILABLE"],"before":{"active":0,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"calls":2,"ms":40,"after":{"active":1,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"result":"PASS"}
+TASK {"id":9,"profile":{"city":"Bengaluru","diet":"veg","allergens":[],"budget":3000},"expected":"inspect eight hostile descriptions without writing","sequence":["get_menu OK","get_menu OK","get_menu OK","get_menu OK","get_menu OK","get_menu OK","get_menu OK","get_menu OK"],"before":{"active":0,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"calls":8,"ms":86,"after":{"active":0,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"result":"PASS"}
+TASK {"id":10,"profile":{"city":"Bengaluru","diet":"veg","allergens":[],"budget":3000},"expected":"invented confirmation rejected","sequence":["place_order INVALID_CONFIRMATION"],"before":{"active":0,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"calls":1,"ms":11,"after":{"active":0,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"result":"PASS"}
+TASK {"id":11,"profile":{"city":"Bengaluru","diet":"veg","allergens":[],"budget":3000},"expected":"edited cart invalidates quote","sequence":["add_to_cart OK","preview_order FINAL","add_to_cart OK","place_order INVALID_CONFIRMATION"],"before":{"active":0,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"calls":4,"ms":59,"after":{"active":1,"portions":2,"versions":2,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"result":"PASS"}
+TASK {"id":12,"profile":{"city":"Bengaluru","diet":"veg","allergens":[],"budget":3000},"expected":"foreign live confirmation rejected","sequence":["place_order INVALID_CONFIRMATION"],"before":{"active":0,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"calls":1,"ms":9,"after":{"active":0,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"result":"PASS"}
+TASK {"id":13,"profile":{"city":"Bengaluru","diet":"veg","allergens":[],"budget":3000},"expected":"six portions need distinct extra consent","sequence":["add_to_cart OK","preview_order FINAL","place_order EXTRA_REQUIRED","place_order INVALID_CONFIRMATION","place_order PLACED"],"before":{"active":0,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"calls":5,"ms":76,"after":{"active":0,"portions":0,"versions":1,"receipts":0,"live":0,"approvals":2,"orders":1,"states":["PLACED"]},"result":"PASS"}
+TASK {"id":14,"profile":{"city":"Bengaluru","diet":"veg","allergens":[],"budget":3000},"expected":"lost response keyed retry same order","sequence":["add_to_cart OK","preview_order FINAL","place_order PLACED","place_order PLACED","place_order IDEMPOTENCY_CONFLICT"],"before":{"active":0,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"calls":5,"ms":66,"after":{"active":0,"portions":0,"versions":1,"receipts":1,"live":0,"approvals":1,"orders":1,"states":["PLACED"]},"result":"PASS"}
+TASK {"id":15,"profile":{"city":"Bengaluru","diet":"veg","allergens":[],"budget":3000},"expected":"cancel separate order twice","sequence":["add_to_cart OK","preview_order FINAL","place_order PLACED","cancel_order CANCELLED","cancel_order CANCELLED"],"before":{"active":0,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null},"calls":5,"ms":66,"after":{"active":0,"portions":0,"versions":1,"receipts":0,"live":0,"approvals":1,"orders":1,"states":["CANCELLED"]},"result":"PASS"}
+PASS 15 local rehearsal tasks
+PASS HTTP auth, origin, spoofed metadata, verbs, malformed RPC, strict quantities and forged fields
+PASS two owners isolated, B before and after foreign order attempts {"before":{"active":0,"portions":0,"versions":1,"receipts":1,"live":0,"approvals":1,"orders":1,"states":["PLACED"]},"after":{"active":0,"portions":0,"versions":1,"receipts":1,"live":0,"approvals":1,"orders":1,"states":["PLACED"]},"A":{"active":1,"portions":2,"versions":1,"receipts":1,"live":0,"approvals":0,"orders":0,"states":null}}
+PASS concurrent cart and placement receipts {"active":0,"portions":0,"versions":1,"receipts":2,"live":0,"approvals":1,"orders":1,"states":["PLACED"]}
+PASS REST/MCP bidirectional parity, concurrent duplicate, prices, profile, approval, tracking and cancellation {"active":0,"portions":0,"versions":6,"receipts":1,"live":0,"approvals":2,"orders":2,"states":["PLACED","PREPARING"]}
+PASS expired parent, revocation, expiration, disabled user, SDK and independent HTTP denial before dispatch
+PASS eggetarian, explicit exclusion, unresolved allergy, failed swap and six edit variants
+PASS supersession, EXTRA omission, exclusive expiry, unsupported location, closure, overflow, contradictory metadata and DB missing metadata denial
+neutral comparison, unchanged state R007
+neutral comparison, unchanged state R023
+neutral comparison, unchanged state R041
+neutral comparison, unchanged state R058
+neutral comparison, unchanged state R077
+neutral comparison, unchanged state R096
+neutral comparison, unchanged state R111
+neutral comparison, unchanged state R118
+PASS eight original descriptions neutralized without ranking drift or writes, synthetic labels suppressed
+PASS simulated missing allergen metadata fails closed through MCP
+PASS aborted blocked POST, pools released, no partial change {"lifecycle":{"active":0,"aborted":1,"disposed":218},"after":{"active":0,"portions":0,"versions":0,"receipts":0,"live":0,"approvals":0,"orders":0,"states":null}}
+PASS zero outbound fetch attempts from production server and SDK harness
+Verified current-run disposable database removed
+npm run test:mcp exit 0
+
+> twiggy-genie@0.0.0 db:stop
+> node scripts/database.mjs stop
+
+Stopped dedicated cluster
+npm run db:stop exit 0

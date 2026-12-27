@@ -1,0 +1,23 @@
+
+> twiggy-genie@0.0.0 test:lifecycle
+> node scripts/database.mjs lifecycle
+
+PASS 1 all exact deadlines, preceding milliseconds, terminal stability and next_due_at
+PASS 2 foreign tracking, cancellation and stream return 404
+E before {"status":"PLACED","due":15,"states":["PLACED"],"offsets":[0]}
+E after {"status":"DELIVERED","due":null,"states":["PLACED","ACCEPTED","PREPARING","OUT_FOR_DELIVERY","DELIVERED"],"offsets":[0,15,45,90,150]}
+PASS 3 independent Express invocation and pool after 151s catch up once
+PASS 4 independent concurrent overdue reconciliation
+PASS 5 PLACED cancellation is idempotent and terminal
+F before 44999 {"status":"PLACED","due":15,"states":["PLACED"],"offsets":[0]}
+F after 44999 {"status":"CANCELLED","due":null,"states":["PLACED","ACCEPTED","CANCELLED"],"offsets":[0,15,44.999]}
+F before 45000 {"status":"PLACED","due":15,"states":["PLACED"],"offsets":[0]}
+F after 45000 {"status":"PREPARING","due":90,"states":["PLACED","ACCEPTED","PREPARING"],"offsets":[0,15,45]}
+PASS 6 ACCEPTED cancellation at 44.999 and stale PLACED denial with committed history at 45
+race {"status":"PREPARING","due":90,"states":["PLACED","ACCEPTED","PREPARING"],"offsets":[0,15,45]}
+PASS 7 two pools cancel against preparation
+PASS 8 terminal SSE sequence replay and invalid cursor recovery
+PASS 9 live stream holds no PostgreSQL lease while waiting, client abort
+lifecycle 9 groups passed
+Verified current-run disposable database removed
+exit 0

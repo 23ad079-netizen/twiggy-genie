@@ -1,0 +1,13 @@
+{
+  "extends": "../../apps/server/tsconfig.json",
+  "compilerOptions": {
+    "typeRoots": [
+      "../../probes/phase-1/node_modules/@types"
+    ],
+    "paths": {
+      "zod": [
+        "../../probes/phase-1/node_modules/zod/index.d.ts"
+      ]
+    }
+  }
+}

@@ -1,0 +1,77 @@
+
+> twiggy-genie@0.0.0 verify
+> npm run typecheck && npm run lint && npm run format:check && npm run build && npm run test:contracts && npm run test:support && npm run test:integrity -- --installed
+
+
+> twiggy-genie@0.0.0 typecheck
+> tsc --noEmit
+
+
+> twiggy-genie@0.0.0 lint
+> biome lint apps packages/contracts/src tests evals scripts vitest.config.ts && node scripts/boundaries.mjs
+
+Checked 20 files in 36ms. No fixes applied.
+Source boundaries and rejection controls passed
+
+> twiggy-genie@0.0.0 format:check
+> biome format apps packages/contracts/src tests evals scripts vitest.config.ts
+
+Checked 20 files in 27ms. No fixes applied.
+
+> twiggy-genie@0.0.0 build
+> npm run build -w @twiggy/contracts && npm run build -w @twiggy/server && npm run build -w @twiggy/web && node scripts/bundle.mjs
+
+
+> @twiggy/contracts@0.0.0 build
+> tsc -p tsconfig.json
+
+
+> @twiggy/server@0.0.0 build
+> tsc -p tsconfig.json
+
+
+> @twiggy/web@0.0.0 build
+> node ../../scripts/web.mjs
+
+vite v8.4.5 building client environment for production...
+transforming...
+✓ 105 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                 0.22 kB │ gzip:  0.18 kB
+dist/assets/index-CXWLRdyE.js  98.23 kB │ gzip: 28.47 kB
+
+✓ built in 149ms
+Bundle scan passed 2 files
+
+> twiggy-genie@0.0.0 test:contracts
+> vitest run tests/contracts
+
+
+ RUN  v5.1.2 E:/Project/India ai open/1797832421911-twiggy_genie_v1/twiggy_genie_v1
+
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  16:21:26
+   Duration  1.36s (import 55%, tests 40%, transform 4%, worker 1%)
+
+
+> twiggy-genie@0.0.0 test:support
+> vitest run tests/support
+
+
+ RUN  v5.1.2 E:/Project/India ai open/1797832421911-twiggy_genie_v1/twiggy_genie_v1
+
+
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+   Start at  16:21:29
+   Duration  776ms (import 75%, tests 16%, transform 5%, worker 3%)
+
+
+> twiggy-genie@0.0.0 test:integrity
+> node scripts/integrity.mjs --installed
+
+74 unchanged baseline hashes
+Direct pins and workspace links match lock. Installed versions checked: true

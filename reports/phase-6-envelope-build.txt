@@ -1,0 +1,13 @@
+
+> @twiggy/server@0.0.0 build
+> tsc -p tsconfig.json
+
+src/auth/quote-envelope.ts(43,15): error TS2339: Property 'rowCount' does not exist on type '{ rows: Record<string, unknown>[]; }'.
+npm error Lifecycle script `build` failed with error:
+npm error code 2
+npm error path E:\Project\India ai open\1797832421911-twiggy_genie_v1\twiggy_genie_v1\apps\server
+npm error workspace @twiggy/server@0.0.0
+npm error location E:\Project\India ai open\1797832421911-twiggy_genie_v1\twiggy_genie_v1\apps\server
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c tsc -p tsconfig.json
+exit 2

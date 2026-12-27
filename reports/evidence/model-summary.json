@@ -1,0 +1,36 @@
+{
+  "openai/gpt-oss-20b": {
+    "attempts": 6,
+    "valid": 4,
+    "correct": 3,
+    "medianMs": 536,
+    "meanMs": 614.5,
+    "rangeMs": [
+      430,
+      1104
+    ],
+    "metered": 4,
+    "input": 1807,
+    "output": 206,
+    "reasoning": 62,
+    "meanMetered": 503.25,
+    "knownTokensIncludingBatch": 2838
+  },
+  "qwen/qwen3.8-27b": {
+    "attempts": 6,
+    "valid": 6,
+    "correct": 6,
+    "medianMs": 724,
+    "meanMs": 1061.6666666666667,
+    "rangeMs": [
+      230,
+      3110
+    ],
+    "metered": 6,
+    "input": 4187,
+    "output": 385,
+    "reasoning": null,
+    "meanMetered": 762,
+    "knownTokensIncludingBatch": 5643
+  }
+}

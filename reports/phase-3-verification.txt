@@ -1,0 +1,303 @@
+v24.24.0
+
+> twiggy-genie@0.0.0 verify
+> npm run typecheck && npm run lint && npm run format:check && npm run build && npm run test:contracts && npm run test:support && npm run test:seed && npm run test:integrity -- --installed
+
+
+> twiggy-genie@0.0.0 typecheck
+> tsc --noEmit
+
+
+> twiggy-genie@0.0.0 lint
+> biome lint apps packages/contracts/src packages/db tests evals scripts vitest.config.ts && node scripts/boundaries.mjs
+
+Checked 34 files in 75ms. No fixes applied.
+Source boundaries and rejection controls passed
+
+> twiggy-genie@0.0.0 format:check
+> biome format apps packages/contracts/src packages/db tests evals scripts vitest.config.ts
+
+Checked 34 files in 52ms. No fixes applied.
+
+> twiggy-genie@0.0.0 build
+> npm run build -w @twiggy/contracts && npm run build -w @twiggy/db && npm run build -w @twiggy/server && npm run build -w @twiggy/web && node scripts/bundle.mjs
+
+
+> @twiggy/contracts@0.0.0 build
+> tsc -p tsconfig.json
+
+
+> @twiggy/db@0.0.0 build
+> tsc -p tsconfig.json
+
+
+> @twiggy/server@0.0.0 build
+> tsc -p tsconfig.json
+
+
+> @twiggy/web@0.0.0 build
+> node ../../scripts/web.mjs
+
+vite v8.4.5 building client environment for production...
+transforming...
+✓ 105 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                 0.22 kB │ gzip:  0.18 kB
+dist/assets/index-nOl4NI12.js  98.37 kB │ gzip: 28.51 kB
+
+✓ built in 267ms
+Bundle scan passed 2 files
+
+> twiggy-genie@0.0.0 test:contracts
+> vitest run tests/contracts
+
+
+ RUN  v5.1.2 E:/Project/India ai open/1797832421911-twiggy_genie_v1/twiggy_genie_v1
+
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  09:43:38
+   Duration  2.79s (import 71%, tests 19%, transform 7%, worker 3%)
+
+
+> twiggy-genie@0.0.0 test:support
+> vitest run tests/support
+
+
+ RUN  v5.1.2 E:/Project/India ai open/1797832421911-twiggy_genie_v1/twiggy_genie_v1
+
+
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+   Start at  09:43:43
+   Duration  990ms (import 68%, transform 17%, tests 13%, worker 2%)
+
+
+> twiggy-genie@0.0.0 test:seed
+> vitest run tests/fixtures/catalogue
+
+
+ RUN  v5.1.2 E:/Project/India ai open/1797832421911-twiggy_genie_v1/twiggy_genie_v1
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  09:43:46
+   Duration  1.78s (import 84%, transform 10%, tests 5%, worker 1%)
+
+
+> twiggy-genie@0.0.0 test:integrity
+> node scripts/integrity.mjs --installed
+
+Verified Phase 3 traceability revision
+73 unchanged baseline hashes
+Direct pins and workspace links match lock. Installed versions checked: true
+npm run verify exit 0
+
+> twiggy-genie@0.0.0 db:start
+> node scripts/database.mjs start
+
+Dedicated PostgreSQL cluster ready, twiggy_dev on loopback port 55439
+npm run db:start exit 0
+
+> twiggy-genie@0.0.0 db:migrate
+> node scripts/database.mjs migrate
+
+Migrations applied 0
+npm run db:migrate exit 0
+
+> twiggy-genie@0.0.0 db:seed
+> node scripts/database.mjs seed
+
+{
+  status: 'unchanged',
+  source_digest: 'e3736b4defb1f7a7f338034c77b166d070fd3594f737790c1c356a5a95d5eba6',
+  restaurants: 120,
+  dishes: 3000
+}
+npm run db:seed exit 0
+
+> twiggy-genie@0.0.0 test:db
+> node scripts/database.mjs test
+
+PASS 1 empty database and first migration
+PASS 2 all 19 Drizzle table names, column names and nullability match SQL
+PASS 3 DDL rollback, upgrade recovery, replay and drift rejection
+PASS 4 mid-import failure leaves no rows
+{
+  status: 'imported',
+  source_digest: 'e3736b4defb1f7a7f338034c77b166d070fd3594f737790c1c356a5a95d5eba6',
+  restaurants: 120,
+  dishes: 3000
+} {
+  status: 'unchanged',
+  source_digest: 'e3736b4defb1f7a7f338034c77b166d070fd3594f737790c1c356a5a95d5eba6',
+  restaurants: 120,
+  dishes: 3000
+}
+PASS 5 seed recovery and idempotency
+{
+  restaurants: 120,
+  dishes: 3000,
+  orphans: 0,
+  distinct_dishes: 3000,
+  zero_spice: 430,
+  seeds: 1,
+  bad_groups: 0
+}
+PASS 6 raw descriptions, spice, joins, no intent table
+PASS 7 pg_dump restore into fresh target and full parity
+indexes [
+  'approval_events_confirmation_id_key',
+  'approval_events_pkey',
+  'approval_events_user_id_turn_id_key',
+  'cart_items_pkey',
+  'carts_id_restaurant_id_key',
+  'carts_id_user_id_key',
+  'carts_pkey',
+  'confirmations_digest_key',
+  'confirmations_id_user_id_cart_id_key',
+  'confirmations_id_user_id_key',
+  'confirmations_pkey',
+  'confirmations_prior_id_key',
+  'conversations_id_user_id_key',
+  'conversations_pkey',
+  'dish_lookup',
+  'dishes_id_restaurant_id_key',
+  'dishes_pkey',
+  'due_orders',
+  'grant_parent',
+  'grants_digest_key',
+  'grants_id_user_id_key',
+  'grants_pkey',
+  'inference_windows_pkey',
+  'order_items_pkey',
+  'order_status_history_order_id_seq_key',
+  'order_status_history_order_id_status_key',
+  'order_status_history_pkey',
+  'orders_cart_id_key',
+  'orders_confirmation_id_key',
+  'orders_id_restaurant_id_key',
+  'orders_id_user_id_key',
+  'orders_pkey',
+  'profiles_pkey',
+  'quote_envelopes_display_id_key',
+  'quote_envelopes_key_version_nonce_key',
+  'quote_envelopes_pkey',
+  'quote_expiry',
+  'rate_bucket',
+  'rate_events_pkey',
+  'rate_expiry',
+  'requests_pkey',
+  'requests_user_id_operation_key_key',
+  'restaurant_lookup',
+  'restaurants_pkey',
+  'seed_runs_pkey',
+  'seed_runs_source_digest_key',
+  'single_cart',
+  'single_quote',
+  'turns_pkey',
+  'turns_user_id_turn_id_key',
+  'twiggy_migrations_pkey',
+  'user_chats',
+  'user_grants',
+  'user_orders',
+  'users_email_key',
+  'users_pkey'
+]
+SELECT * FROM dishes WHERE restaurant_id='R001' ORDER BY price LIMIT 5 [
+  'Limit  (cost=0.28..9.32 rows=5 width=108)',
+  '  ->  Index Scan using dish_lookup on dishes  (cost=0.28..45.48 rows=25 width=108)',
+  "        Index Cond: (restaurant_id = 'R001'::text)"
+]
+SELECT * FROM restaurants WHERE city='Pune' ORDER BY rating DESC LIMIT 5 [
+  'Limit  (cost=8.30..8.31 rows=1 width=247)',
+  '  ->  Sort  (cost=8.30..8.31 rows=1 width=247)',
+  '        Sort Key: rating DESC',
+  '        ->  Index Scan using restaurant_lookup on restaurants  (cost=0.27..8.29 rows=1 width=247)',
+  "              Index Cond: (city = 'Pune'::text)"
+]
+SELECT * FROM carts WHERE state='ACTIVE' AND user_id=$1 [
+  'Index Scan using single_cart on carts  (cost=0.12..8.14 rows=1 width=161)',
+  "  Index Cond: (user_id = '00000000-0000-4000-8000-000000000001'::uuid)"
+]
+PASS 8 index inventory and query plans
+PASS 9 duplicate PK
+PASS 10 bad parent
+PASS 11 negative price
+PASS 12 overflow
+PASS 13 invalid Jain flag
+PASS 14 duplicate allergens
+PASS 15 invalid diet
+PASS 16 second active cart
+PASS 17 malformed restriction
+PASS 18 wrong restaurant
+PASS 19 second live confirmation
+PASS 20 wrong cart owner
+PASS 21 wrong prior owner
+PASS 22 foreign approval
+PASS 23 foreign receipt
+PASS 24 foreign order confirmation
+PASS 25 ordered lock contention with independent client and test clock
+PASS 26 rollback and no dirty reads
+PASS 27 concurrent committed increments
+PASS 28 invalid lifecycle
+PASS 29 immutable order reference
+PASS 30 duplicate history
+PASS 31 revision drift rejects reseed, keeps changed price and voids stale quote
+PASS 32 bounded pool exhaustion and recovery
+PASS 33 statement cancellation and pool reuse
+PASS 34 self-terminated disposable session replaced and no leases leaked
+Database checks passed 34
+Verified current-run disposable database removed
+Verified current-run disposable database removed
+npm run test:db exit 0
+
+> twiggy-genie@0.0.0 test:auth
+> node scripts/database.mjs auth
+
+PASS 1 minimal live and seed-aware readiness
+PASS 2 unsafe environment, signup validation and cross-origin rejection
+PASS 3 normalized signup, Argon2id, session digest, duplicate and password denial
+PASS 4 rotation, audience, CSRF, forged ownership, cross-origin and invalid edits
+PASS 5 four diets, aliases, unknown retention, address, stale revision, quote invalidation and isolation
+PASS 6 one concurrent winner and explicit owned session end preserving profile
+PASS 7 coordinate update and forged grant scope or missing logout CSRF denied
+PASS 8 scoped grants, logout and independent process revocation
+PASS 9 expired WEB parent invalidates otherwise valid child
+PASS 10 parent-only revocation blocks an unrevoked child
+PASS 11 production cookie policy examined locally
+PASS 12 persistent login limiter across processes
+PASS 13 only status and generated request ID logged
+auth passed 13
+Verified current-run disposable database removed
+npm run test:auth exit 0
+
+> twiggy-genie@0.0.0 test:token
+> node scripts/database.mjs token
+
+PASS 1 minimal live and seed-aware readiness
+PASS 2 token-only 200 and persisted veg
+PASS 3 token-only 200 and persisted jain
+PASS 4 token-only 200 and persisted eggetarian
+PASS 5 token-only 200 and persisted nonveg
+PASS 6 concurrent identical mint isolation and WEB rejection
+PASS 7 unknown restrictions retained and unserved city has no invented pin
+PASS 8 invalid profiles, forged fields, malformed and oversized JSON
+PASS 9 missing malformed and unknown bearer
+PASS 10 grant insert fault rolls back user, profile and grant
+PASS 11 Phase 1 synthetic HTTP transport with real MCP identity
+PASS 12 expired revoked and disabled evaluator rejection
+PASS 13 persistent evaluator abuse ceiling
+PASS 14 only status and generated request ID logged
+token passed 14
+Verified current-run disposable database removed
+npm run test:token exit 0
+
+> twiggy-genie@0.0.0 db:stop
+> node scripts/database.mjs stop
+
+Stopped dedicated cluster
+npm run db:stop exit 0

@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T05:29:10.094Z",
+  "status": 200,
+  "models": [
+    {
+      "id": "openai/gpt-oss-20b",
+      "listed": true,
+      "active": true,
+      "context": 131072,
+      "output": 65536
+    },
+    {
+      "id": "qwen/qwen3.8-27b",
+      "listed": true,
+      "active": true,
+      "context": 131072,
+      "output": 16384
+    },
+    {
+      "id": "openai/gpt-oss-120b",
+      "listed": true,
+      "active": true,
+      "context": 131072,
+      "output": 65536
+    }
+  ],
+  "limits": {}
+}

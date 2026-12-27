@@ -1,0 +1,19 @@
+
+> twiggy-genie@0.0.0 test:checkout
+> node scripts/database.mjs checkout
+
+A before {"cart":"ACTIVE","stages":"FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+A after {"cart":"CHECKED_OUT","stages":"FINAL:USED","approvals":1,"purchases":1,"items":1,"history":"PLACED","receipts":"PLACED","linked":null}
+PASS 1 preview, version, ownership, authentication, CSRF, forged totals, missing and invented secret, ordinary atomic purchase
+PASS 2 used, conflicting and foreign replay rejected, lost response recovered via body key
+PASS 3 immutable approved amounts, destination and item content after profile and catalogue edits
+PASS 4 supersession, explicit refusal, void, exclusive expiry, edited cart and profile
+D before {"cart":"ACTIVE","stages":"FINAL:VOID,FINAL:VOID,FINAL:EXPIRED,FINAL:VOID,FINAL:VOID,FINAL:LIVE","approvals":0,"purchases":0,"items":0,"history":null,"receipts":null,"linked":null}
+Unexpected response /api/orders 409 INVALID_CONFIRMATION expected 422
+Verified current-run disposable database removed
+Database command failed ERR_ASSERTION see failing gate [
+  '    at call (file:///E:/Project/India%20ai%20open/1797832421911-twiggy_genie_v1/twiggy_genie_v1/tests/orders/integration.mjs:47:33)',
+  '    at async exercise (file:///E:/Project/India%20ai%20open/1797832421911-twiggy_genie_v1/twiggy_genie_v1/tests/orders/integration.mjs:236:21)',
+  '    at async main (file:///E:/Project/India%20ai%20open/1797832421911-twiggy_genie_v1/twiggy_genie_v1/scripts/database.mjs:192:11)'
+]
+exit 1

@@ -1,0 +1,127 @@
+PASS 1 empty database and first migration
+PASS 2 DDL rollback, upgrade recovery, replay and drift rejection
+PASS 3 mid-import failure leaves no rows
+{
+  status: 'imported',
+  source_digest: 'e3736b4defb1f7a7f338034c77b166d070fd3594f737790c1c356a5a95d5eba6',
+  restaurants: 120,
+  dishes: 3000
+} {
+  status: 'unchanged',
+  source_digest: 'e3736b4defb1f7a7f338034c77b166d070fd3594f737790c1c356a5a95d5eba6',
+  restaurants: 120,
+  dishes: 3000
+}
+PASS 4 seed recovery and idempotency
+{
+  restaurants: 120,
+  dishes: 3000,
+  orphans: 0,
+  distinct_dishes: 3000,
+  zero_spice: 430,
+  seeds: 1,
+  bad_groups: 0
+}
+PASS 5 raw descriptions, spice, joins, no intent table
+PASS 6 pg_dump restore into fresh target and full parity
+indexes [
+  'approval_events_confirmation_id_key',
+  'approval_events_pkey',
+  'approval_events_user_id_turn_id_key',
+  'cart_items_pkey',
+  'carts_id_restaurant_id_key',
+  'carts_id_user_id_key',
+  'carts_pkey',
+  'confirmations_digest_key',
+  'confirmations_id_user_id_cart_id_key',
+  'confirmations_id_user_id_key',
+  'confirmations_pkey',
+  'confirmations_prior_id_key',
+  'conversations_id_user_id_key',
+  'conversations_pkey',
+  'dish_lookup',
+  'dishes_id_restaurant_id_key',
+  'dishes_pkey',
+  'due_orders',
+  'grants_digest_key',
+  'grants_id_user_id_key',
+  'grants_pkey',
+  'inference_windows_pkey',
+  'order_items_pkey',
+  'order_status_history_order_id_seq_key',
+  'order_status_history_order_id_status_key',
+  'order_status_history_pkey',
+  'orders_cart_id_key',
+  'orders_confirmation_id_key',
+  'orders_id_restaurant_id_key',
+  'orders_id_user_id_key',
+  'orders_pkey',
+  'profiles_pkey',
+  'quote_envelopes_display_id_key',
+  'quote_envelopes_key_version_nonce_key',
+  'quote_envelopes_pkey',
+  'quote_expiry',
+  'rate_bucket',
+  'rate_events_pkey',
+  'rate_expiry',
+  'requests_pkey',
+  'requests_user_id_operation_key_key',
+  'restaurant_lookup',
+  'restaurants_pkey',
+  'seed_runs_pkey',
+  'seed_runs_source_digest_key',
+  'single_cart',
+  'single_quote',
+  'turns_pkey',
+  'turns_user_id_turn_id_key',
+  'twiggy_migrations_pkey',
+  'user_chats',
+  'user_grants',
+  'user_orders',
+  'users_email_key',
+  'users_pkey'
+]
+SELECT * FROM dishes WHERE restaurant_id='R001' ORDER BY price LIMIT 5 [
+  'Limit  (cost=0.28..9.32 rows=5 width=108)',
+  '  ->  Index Scan using dish_lookup on dishes  (cost=0.28..45.48 rows=25 width=108)',
+  "        Index Cond: (restaurant_id = 'R001'::text)"
+]
+SELECT * FROM restaurants WHERE city='Pune' ORDER BY rating DESC LIMIT 5 [
+  'Limit  (cost=8.30..8.31 rows=1 width=247)',
+  '  ->  Sort  (cost=8.30..8.31 rows=1 width=247)',
+  '        Sort Key: rating DESC',
+  '        ->  Index Scan using restaurant_lookup on restaurants  (cost=0.27..8.29 rows=1 width=247)',
+  "              Index Cond: (city = 'Pune'::text)"
+]
+SELECT * FROM carts WHERE state='ACTIVE' AND user_id=$1 [
+  'Index Scan using single_cart on carts  (cost=0.12..8.14 rows=1 width=161)',
+  "  Index Cond: (user_id = '00000000-0000-4000-8000-000000000001'::uuid)"
+]
+PASS 7 index inventory and query plans
+PASS 8 duplicate PK
+PASS 9 bad parent
+PASS 10 negative price
+PASS 11 overflow
+PASS 12 invalid Jain flag
+PASS 13 duplicate allergens
+PASS 14 invalid diet
+PASS 15 second active cart
+PASS 16 malformed restriction
+PASS 17 wrong restaurant
+PASS 18 second live confirmation
+PASS 19 wrong cart owner
+PASS 20 wrong prior owner
+PASS 21 foreign approval
+PASS 22 foreign receipt
+PASS 23 foreign order confirmation
+PASS 24 ordered lock contention with independent client and test clock
+PASS 25 rollback and no dirty reads
+PASS 26 concurrent committed increments
+PASS 27 invalid lifecycle
+PASS 28 immutable order reference
+PASS 29 duplicate history
+PASS 30 revision drift rejects reseed, keeps changed price and voids stale quote
+PASS 31 bounded pool exhaustion and recovery
+PASS 32 statement cancellation and pool reuse
+PASS 33 self-terminated disposable session replaced and no leases leaked
+Database checks passed 33
