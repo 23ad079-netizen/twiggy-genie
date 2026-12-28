@@ -56,7 +56,13 @@ async function capture(profile, origin, step) {
     const response = JSON.parse((await message)[0].data)
     assert(response.result)
     if (!tab)
-      writeFileSync('reports/nl-' + step + '.png', Buffer.from(response.result.data, 'base64'))
+      writeFileSync(
+        'reports/nl-' +
+          (process.env.LOCAL_BROWSER_SUITE === 'language' ? 'composition-' : '') +
+          step +
+          '.png',
+        Buffer.from(response.result.data, 'base64'),
+      )
     else
       ws.send(
         JSON.stringify({
@@ -122,6 +128,8 @@ export async function browser(db, owner, focusOnly = false) {
         if (s === 'cut') cut = true
         if (
           [
+            'composed-idli',
+            'composed-dinner',
             'language-swap',
             'language-budget',
             'language-unknown',

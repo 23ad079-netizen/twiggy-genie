@@ -50,6 +50,17 @@ try {
   if (frame.dataset.language) {
     const last = () => find('.bubble:last-of-type')?.textContent ?? ''
     await signup('nl-one')
+    await msg('Could you show me some idli options for breakfast?')
+    check(/idli/i.test(find('.option')?.textContent) && !find('.item'))
+    await step('composed-idli')
+    await msg(
+      "I'm looking for a vegetarian dinner, preferably something mildly spicy that can arrive within 30 minutes. My total budget is ₹500.",
+    )
+    check(find('.option') && last().includes('milder spice') && !find('.item'))
+    await step('composed-dinner')
+    await click('Start new shopping session')
+    await click('Confirm new session')
+    await wait(() => last().includes('Started a new shopping session'))
     await msg('Find dosa')
     check(find('.option'))
     await msg('Choose the first option')

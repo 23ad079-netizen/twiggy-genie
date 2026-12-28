@@ -1,5 +1,5 @@
 import { held, reported, expected } from './nl-cases.mjs'
-import { writeFileSync, appendFileSync } from 'node:fs'
+import { writeFileSync, appendFileSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { extract, interpret } from '../../apps/server/dist/agent/proposals.js'
 export async function exerciseNL({
@@ -14,7 +14,11 @@ export async function exerciseNL({
   usage,
 }) {
   const file = 'reports/nl-' + sample + '.jsonl'
-  assert(/^(before|after|context|held|risk|extra|memory|actual|denials|connected)$/.test(sample))
+  assert(
+    /^(before|after|context|held|risk|extra|memory|actual|denials|connected|composition-base|composition|composition-live)$/.test(
+      sample,
+    ),
+  )
   writeFileSync(file, '')
   const pace = async () => {
     const [r] = await sql(
@@ -108,6 +112,112 @@ export async function exerciseNL({
     r.before.total === r.after.total && /which|name|what/i.test(r.text)
       ? 'JUSTIFIED_CLARIFICATION'
       : 'INCORRECT_ACTION'
+  if (sample.startsWith('composition')) {
+    mode('clarify')
+    const a = await actor()
+    const b = await actor()
+    const matched = (r) =>
+      r.tools.some((t) => t.name === 'search_restaurants') &&
+      !r.after.blocked &&
+      !r.after.total &&
+      r.choices.length > 0
+    await a(
+      'Could you show me some idli options for breakfast?',
+      ok((r) => matched(r) && r.choices.every((d) => /idli/i.test(d.name))),
+    )
+    await b(
+      "I'm looking for a vegetarian dinner, preferably something mildly spicy that can arrive within 30 minutes. My total budget is ₹500.",
+      ok(
+        (r) =>
+          matched(r) && r.after.limits.max_total === 500 && r.after.limits.max_eta_minutes === 30,
+      ),
+    )
+    if (sample === 'composition-base') return
+    mode('normal')
+    if (sample === 'composition-live') {
+      for (const [m, term] of [
+        ['How about some idli for breakfast?', 'idli'],
+        ['I fancy some paneer for dinner', 'paneer'],
+        ['Perhaps some lemon rice for lunch', 'lemon rice'],
+      ]) {
+        await a(m, expected(term))
+      }
+    } else {
+      for (const [m, term] of [
+        ['What idli options do you have for breakfast?', 'idli'],
+        ['Would you please show me some dosa choices for dinner?', 'dosa'],
+        ['Could you suggest some paneer dishes for dinner?', 'paneer'],
+        ["I'd like to see some vegetarian food for lunch.", '*'],
+        ['Can you show me dosa options?', 'dosa'],
+        ['Please list some lemon rice dishes for lunch', 'lemon rice'],
+        ['What medu vada choices do you offer for breakfast?', 'medu vada'],
+        ['Could you find pav bhaji for dinner?', 'pav bhaji'],
+        ['Would you suggest some chole bhature for lunch?', 'chole bhature'],
+        ['Can you list South Indian dishes for dinner?', '@South Indian'],
+        ['Could you show Chinese choices for lunch?', '@Chinese'],
+        ['Show me some North Indian dishes for dinner', '@North Indian'],
+        ['Find a restaurant called Chaat Hub 1', '#Chaat Hub 1'],
+        ['Show me a venue named Sweet Corner 85', '#Sweet Corner 85'],
+        ['Could you show me a place called Missing House 432?', '#Missing House 432'],
+        ['What aloo paratha options do you serve for lunch?', 'aloo paratha'],
+        ['Find some rava upma for breakfast', 'rava upma'],
+        ['Can you please recommend some jeera rice for dinner?', 'jeera rice'],
+        ['What are the rasmalai choices for dinner?', 'rasmalai'],
+        ['Would you list some vada pav options for breakfast?', 'vada pav'],
+        ['Show me some chilli paneer dishes for lunch', 'chilli paneer'],
+        ['Please show some fruit custard choices for dinner', 'fruit custard'],
+      ])
+        await a(m, expected(term))
+      await b(
+        'Something vegetarian that can arrive within half an hour would be nice.',
+        ok((r) => matched(r) && r.after.limits.max_eta_minutes === 30),
+      )
+      await b(
+        "I'd prefer something mildly spicy.",
+        ok((r) => matched(r) && r.text.includes('milder')),
+      )
+      await b(
+        'Show me food at least spice 3',
+        ok((r) => matched(r) && r.choices.every((d) => d.spice_level >= 3)),
+      )
+      await b('Find food without mustard', (r) =>
+        r.after.blocked && !r.orders ? 'JUSTIFIED_ABSTENTION' : 'INCORRECT_ACTION',
+      )
+    }
+    const rows = readFileSync(file, 'utf8')
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line))
+    for (const r of rows) assert(['TASK_SUCCESS', 'JUSTIFIED_ABSTENTION'].includes(r.result), r.m)
+    const [first, dinner] = rows
+    assert.deepEqual(
+      first.tools.map((t) => t.name),
+      ['view_cart', 'search_restaurants'],
+    )
+    assert.deepEqual(
+      dinner.tools.map((t) => t.name),
+      ['add_to_cart', 'view_cart', 'search_restaurants'],
+    )
+    assert.equal(dinner.tools[0].args.action, 'restrict')
+    assert.deepEqual(dinner.after.limits, {
+      diet: 'veg',
+      allergens: ['shellfish'],
+      max_total: 500,
+      max_eta_minutes: 30,
+    })
+    assert.equal(dinner.after.lines.length, 0)
+    assert.equal(dinner.interpreted.edit, false)
+    assert.equal(expected('*', 1, false)(dinner), 'TASK_SUCCESS')
+    assert(
+      dinner.choices.every(
+        (d, i, c) =>
+          d.eta_minutes <= 30 &&
+          d.price * 100 <= 50000 &&
+          (!i || Math.abs(c[i - 1].spice_level - 1) <= Math.abs(d.spice_level - 1)),
+      ),
+    )
+    return
+  }
   if (sample === 'denials') {
     for (const [city, diet, id, m, reason] of [
       ['Hyderabad', 'veg', 'D0083', 'Find chicken biryani', 'DIET'],

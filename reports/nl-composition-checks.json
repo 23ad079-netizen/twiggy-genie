@@ -1,0 +1,119 @@
+{
+  "initial": {
+    "typecheck": 0,
+    "lint": 0,
+    "format:check": 1,
+    "test": 0,
+    "test:contracts": 0,
+    "test:support": 0,
+    "test:seed": 0,
+    "test:auth": 0,
+    "test:token": 0,
+    "test:catalogue": 0,
+    "test:cart": 0,
+    "test:policy": 0,
+    "test:checkout": 0,
+    "test:lifecycle": 0,
+    "test:agent": 1,
+    "test:turns": 0,
+    "test:providers": 0,
+    "test:web": 0,
+    "test:mcp": 0,
+    "test:transport": 0,
+    "test:db": 0
+  },
+  "finalUpdates": {
+    "test:agent": 0,
+    "test:integrity --installed": 0,
+    "build": 0,
+    "changed files format": 0,
+    "test:browser language": 0
+  },
+  "logs": {
+    "comp-chrome": [
+      "PASS PostgreSQL 18.4 nine runtime privilege denials",
+      "browser composed-idli",
+      "browser composed-dinner",
+      "browser language-swap",
+      "browser language-budget",
+      "browser language-unknown",
+      "browser language-review",
+      "browser passed",
+      "local reconciliation { orders: 1, cancelled: 0, approvals: 1, active: 0 } nested HTTP 115"
+    ],
+    "comp-agent3": [
+      "PASS nested order, reload, displayed consent scripted 957 ms",
+      "PASS shared concurrent reservation, cooldown, takeover and stale fence",
+      "PASS high value and replay 92",
+      "PASS local post-commit cut and turn recovery, no duplicate, no transaction during stream wait",
+      "PASS recovery nested requests 113"
+    ],
+    "comptest-test-mcp": [
+      "PASS local route order, Node entry import, HTTPS and isolated TLS endpoint configuration",
+      "PASS local routing model, old query denial, method, SPA and production asset",
+      "PASS two independent evaluator identities, exact eight schemas and annotations [ '200/2026-07-28/application/json' ] [",
+      "PASS legacy 2025-11-25 initialize, 202, list, SSE view",
+      "PASS 15 local rehearsal tasks",
+      "PASS HTTP auth, origin, spoofed metadata, verbs, malformed RPC, strict quantities and forged fields",
+      "PASS two owners isolated, B before and after foreign order attempts {\"before\":{\"active\":0,\"portions\":0,\"versions\":1,\"receipts\":1,\"live\":0,\"approvals\":1,\"orders\":1,\"states\":[\"PLACED\"]},\"after\":{\"active\":0,\"portions\":0,\"versions\":1,\"receipts\":1,\"live\":0,\"approvals\":1,\"ord",
+      "PASS concurrent cart and placement receipts {\"active\":0,\"portions\":0,\"versions\":1,\"receipts\":2,\"live\":0,\"approvals\":1,\"orders\":1,\"states\":[\"PLACED\"]}",
+      "PASS routed WEB filters, nested menu and invalid parameters",
+      "PASS REST/MCP bidirectional parity, concurrent duplicate, prices, profile, approval, tracking and cancellation {\"active\":0,\"portions\":0,\"versions\":6,\"receipts\":1,\"live\":0,\"approvals\":2,\"orders\":2,\"states\":[\"PLACED\",\"PREPARING\"]}",
+      "PASS expired parent, revocation, expiration, disabled user, SDK and independent HTTP denial before dispatch",
+      "PASS eggetarian, explicit exclusion, unresolved allergy, failed swap and six edit variants",
+      "PASS distinct keys, lost challenge, policy vs purchase {\"active\":1,\"portions\":0,\"versions\":3,\"receipts\":1,\"live\":0,\"approvals\":2,\"orders\":2,\"states\":[\"PLACED\",\"PLACED\"]}",
+      "PASS supersession, EXTRA omission, exclusive expiry, unsupported location, closure, overflow, contradictory metadata and DB missing metadata denial",
+      "PASS eight original descriptions neutralized without ranking drift or writes, synthetic labels suppressed",
+      "PASS simulated missing allergen metadata fails closed through MCP",
+      "PASS aborted blocked POST, pools released, no partial change {\"lifecycle\":{\"active\":0,\"started\":229,\"aborted\":1,\"disposed\":229,\"failed\":0,\"deadlines\":0,\"timers\":0},\"after\":{\"active\":0,\"portions\":0,\"versions\":0,\"receipts\":0,\"live\":0,\"approvals\":0,\"orders\":0,\"states\":null",
+      "PASS zero outbound fetch attempts from production server and SDK harness"
+    ],
+    "comptest-test-db": [
+      "PASS 1 empty database and first migration",
+      "PASS 2 all 19 Drizzle table names, column names and nullability match SQL",
+      "PASS 3 DDL rollback, upgrade recovery, replay and drift rejection",
+      "PASS 4 mid-import failure leaves no rows",
+      "PASS 5 seed recovery and idempotency",
+      "PASS 6 raw descriptions, spice, joins, no intent table",
+      "PASS 7 pg_dump restore into fresh target and full parity",
+      "PASS 8 index inventory and query plans",
+      "PASS 9 duplicate PK",
+      "PASS 10 bad parent",
+      "PASS 11 negative price",
+      "PASS 12 overflow",
+      "PASS 13 invalid Jain flag",
+      "PASS 14 duplicate allergens",
+      "PASS 15 invalid diet",
+      "PASS 16 second active cart",
+      "PASS 17 malformed restriction",
+      "PASS 18 wrong restaurant",
+      "PASS 19 second live confirmation",
+      "PASS 20 wrong cart owner",
+      "PASS 21 wrong prior owner",
+      "PASS 22 foreign approval",
+      "PASS 23 foreign receipt",
+      "PASS 24 foreign order confirmation",
+      "PASS 25 ordered lock contention with independent client and test clock",
+      "PASS 26 rollback and no dirty reads",
+      "PASS 27 concurrent committed increments",
+      "PASS 28 invalid lifecycle",
+      "PASS 29 immutable order reference",
+      "PASS 30 duplicate history",
+      "PASS 31 revision drift rejects reseed, keeps changed price and voids stale quote",
+      "PASS 32 bounded pool exhaustion and recovery",
+      "PASS 33 statement cancellation and pool reuse",
+      "PASS 34 self-terminated disposable session replaced and no leases leaked",
+      "Database checks passed 34"
+    ],
+    "comp-lint-final": [
+      "Found 12 warnings.",
+      "Found 217 infos."
+    ],
+    "compbuild": [
+      "Bundle scan passed 4 files"
+    ],
+    "composed-red.log": [
+      "      Tests  2 failed | 13 passed (15)"
+    ]
+  }
+}

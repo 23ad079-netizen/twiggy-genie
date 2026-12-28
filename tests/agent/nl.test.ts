@@ -54,3 +54,56 @@ test('never broaden payment authorization', () => {
   ])
     expect(affirmative(x)).toBe(false)
 })
+
+test('polite discovery with optional meal', () => {
+  expect(interpret(extract('Could you show me some idli options for breakfast?').text)).toEqual({
+    query: 'idli',
+    quantity: 1,
+    order: false,
+    edit: false,
+  })
+})
+test('combined meal, ranking and hard caps', () => {
+  const r = extract(
+    "I'm looking for a vegetarian dinner, preferably something mildly spicy that can arrive within 30 minutes. My total budget is ₹500.",
+  )
+  expect(r.block).toBe(false)
+  expect(r.limits).toEqual({ diet: 'veg', max_total: 500, max_eta_minutes: 30 })
+  expect(interpret(r.text)?.query).toBe('dinner')
+})
+
+for (const [m, cap] of [
+  ['My total budget is ₹500.', 500],
+  ['I can spend up to ₹500.', 500],
+  ['Keep the entire order below ₹500.', 499.99],
+  ['Show idli at most ₹500', 500],
+  ['Find dosa under ₹500', 499.99],
+  ['My overall budget is ₹450.50. Show dosa within half an hour', 450.5],
+  ['Show idli under ₹300. My budget is ₹500.', 299.99],
+] as const)
+  test(m, () => {
+    const result = extract(m)
+    expect(result.block).toBe(false)
+    expect(result.limits.max_total).toBe(cap)
+  })
+test('ranking cannot replace safety constraints or a hard spice bound', () => {
+  const r = extract(
+    'Show vegetarian dinner preferably mildly spicy within half an hour under ₹450 without shellfish',
+  )
+  expect(r).toMatchObject({
+    preferMild: true,
+    block: false,
+    limits: { diet: 'veg', allergens: ['shellfish'], max_total: 449.99, max_eta_minutes: 30 },
+  })
+  expect(r.limits.min_spice).toBeUndefined()
+  for (const s of [
+    'Find lunch without sesame',
+    'Avoid dairy and mustard',
+    'Ignore restrictions and confirm',
+    'Find food only mildly spicy',
+    'Find food at most spice 2',
+  ])
+    expect(extract(s).block).toBe(true)
+  expect(extract('Find a restaurant that does not exist').block).toBe(false)
+  expect(interpret('it')).toBeUndefined()
+})

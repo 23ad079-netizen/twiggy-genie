@@ -9,7 +9,10 @@ const verify = (file, expected, bytes = readFileSync(file)) =>
 const loadManifest = (file, expected) => {
   const raw = readFileSync(file)
   // Historical LF manifests can be checked out as CRLF by Git for Windows.
-  if (hash(raw) !== expected && file.startsWith('reports/remediation-'))
+  if (
+    hash(raw) !== expected &&
+    (file.startsWith('reports/remediation-') || file.startsWith('reports/nl-remediation-'))
+  )
     verify(file, expected, Buffer.from(raw.toString().replaceAll('\r\n', '\n')))
   else verify(file, expected, raw)
   const files = new Map()
@@ -71,8 +74,33 @@ const nlTests = loadManifest(
 )
 assert.deepEqual([...candidate.keys()], [...release.keys()])
 assert.deepEqual([...nlTests.keys()].slice(0, supporting.size), [...supporting.keys()])
-for (const [file, digest] of [...candidate, ...nlTests]) verify(file, digest)
-console.log('NL inventories verified', candidate.size, nlTests.size)
+const composed = loadManifest(
+  'reports/nl-composition-release.sha256',
+  '9f4da4a6d80409d61ff598244820b04ed52c6e036837478b199bd86e82c18b90',
+)
+const composedTests = loadManifest(
+  'reports/nl-composition-support.sha256',
+  'cee3dbdeb5c45c1c8f035839d45da9f99903eebd935eaa924acaf5c613091511',
+)
+assert.deepEqual([...composed.keys()], [...candidate.keys()])
+assert.deepEqual([...composedTests.keys()], [...nlTests.keys()])
+const edits = new Set([
+  'apps/server/src/agent/controller.ts',
+  'apps/server/src/agent/proposals.ts',
+  'tests/agent/nl.mjs',
+  'tests/agent/nl.test.ts',
+  'tests/agent/nl-cases.mjs',
+  'tests/browser/run.mjs',
+  'tests/browser/scenario.js',
+])
+for (const [file, digest] of [...composed, ...composedTests]) {
+  verify(file, digest)
+  if (edits.has(file)) continue
+  const previous = candidate.get(file) ?? nlTests.get(file)
+  if (previous !== digest)
+    verify(file, previous, Buffer.from(readFileSync(file, 'utf8').replaceAll('\r\n', '\n')))
+}
+console.log('Composition inventories verified', composed.size, composedTests.size)
 assert.equal(Object.keys(baseline).length, 80)
 let original = 0
 for (const [file, digest] of Object.entries(baseline)) {

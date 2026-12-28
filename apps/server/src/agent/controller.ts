@@ -11,6 +11,7 @@ import {
   count,
   proposal,
   interpret,
+  discoveryFrame,
   affirmative,
   recovery,
 } from './proposals.ts'
@@ -72,7 +73,7 @@ export async function control(
       cartEvent(currentCart)
       return say(recoveryGuidance(currentCart, guide))
     }
-    const { text: raw, limits, block } = extract(message)
+    const { text: raw, limits, block, preferMild } = extract(message)
     const text = raw.replace(/^actually,?\s+/, '').replace(/^review (?:my |the )?order$/, 'review')
     const restricted = Object.keys(limits).length > 0
     const resolving = /^resolve( restrictions)?$/.test(text)
@@ -405,11 +406,13 @@ export async function control(
         quantity,
       })
       return say(
-        (/^.*breakfast/.test(text)
-          ? 'Showing South Indian options. '
-          : /\blight\b/.test(text)
-            ? 'Ranked by milder spice. Nutrition data is unavailable. '
-            : '') +
+        (preferMild
+          ? 'Ranked by milder spice. '
+          : subject === 'breakfast'
+            ? 'Showing South Indian options. '
+            : /\blight\b/.test(text)
+              ? 'Ranked by milder spice. Nutrition data is unavailable. '
+              : '') +
           (subject ? 'Matching options for ' + subject + '. ' : '') +
           'Which option should I use?',
       )
@@ -565,11 +568,12 @@ export async function control(
     if (/\bmissing-name$/.test(text)) return say('What restaurant name should I look for?')
     if (/^(?:another|show me another) (?:option|dish)$/.test(text))
       return say('Which dish or cuisine should I look for instead?')
+    const framed = discoveryFrame(text)
     const named =
       /^(?:(?:find|show|search for|get|order)(?: me)? )?(?:(?:a |the )?(?:restaurant|place|venue) (?:named|called) |(?:the )?menu (?:for|of|at) |from )([a-z][a-z0-9 &'-]{1,79}?)(?:,? whatever they recommend)?$/.exec(
-        text,
+        framed,
       )
-    const entity = named?.[1] ?? /^(?:find|show) ([a-z][a-z ]+ \d{1,3})$/.exec(text)?.[1]
+    const entity = named?.[1] ?? /^(?:find|show) ([a-z][a-z ]+ \d{1,3})$/.exec(framed)?.[1]
     const compound =
       /^(?:i want|i would like) ([a-z -]+)[.,] (?:please )?add (?:it|that) to (?:my |the )?cart$/.exec(
         text,
@@ -589,6 +593,8 @@ export async function control(
     const explicit =
       entity ||
       command.edit ||
+      preferMild ||
+      (/^find /.test(framed) && !/^(suggest|recommend) /.test(text)) ||
       /^(?:please )?(?:find|show|search|look for|list|what|do you|i want|i would like|get me)\b/.test(
         text,
       )
@@ -656,7 +662,11 @@ export async function control(
       .sort(
         (a, b) =>
           (cheap ? a.projected_total - b.projected_total : 0) ||
-          (light ? a.best_match.spice_level - b.best_match.spice_level : 0) ||
+          (preferMild
+            ? Math.abs(a.best_match.spice_level - 1) - Math.abs(b.best_match.spice_level - 1)
+            : light
+              ? a.best_match.spice_level - b.best_match.spice_level
+              : 0) ||
           a.projected_eta_minutes - b.projected_eta_minutes ||
           a.projected_total - b.projected_total ||
           a.best_match.dish_id.localeCompare(b.best_match.dish_id),

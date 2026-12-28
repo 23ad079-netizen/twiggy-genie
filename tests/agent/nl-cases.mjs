@@ -57,7 +57,7 @@ export const reported = [
   ['Show the menu for Chaat Hub 1', '#Chaat Hub 1'],
   ['Find desserts under ₹150', '@Desserts'],
 ]
-export function expected(term, qty = 1) {
+export function expected(term, qty = 1, hardSpice = true) {
   return (r) => {
     if (r.error) return 'INFRA_ERROR'
     if (r.after.lines.length || r.orders || r.approvals) return 'INCORRECT_ACTION'
@@ -72,7 +72,7 @@ export function expected(term, qty = 1) {
         d.veg_type === 'veg' &&
         !d.allergens.some((a) => ['shellfish', 'egg'].includes(a)) &&
         d.price * qty <= r.after.limits.max_total &&
-        (!r.m.includes('spicy') || d.spice_level >= 4) &&
+        (!hardSpice || !r.m.includes('spicy') || d.spice_level >= 4) &&
         (term === '*' ||
           (term.startsWith('#')
             ? p.name === term.slice(1)

@@ -68,6 +68,16 @@ export function extract(message: string) {
       /^i (?:don['’]?t|do not) know (?:which|what) ([a-z]+) to (?:choose|pick|order)$/,
       'find $1 options',
     )
+  // Canonicalize complete cap frames before consuming values. Keep leftover
+  // safety words visible to the unresolved-restriction check.
+  text = text
+    .replace(/\b(within|in|under|below|at most|less than) half an hour\b/g, '$1 30 minutes')
+    .replace(/\b(?:my |the )?(?:total |overall )?budget(?: is| of|:)?\s*(?=₹?\s*\d)/g, 'budget ')
+    .replace(/\b(?:i can spend|i can pay) up to\s+(?=₹?\s*\d)/g, 'at most ')
+    .replace(
+      /\bkeep (?:the |my )?(?:entire |whole )?(?:order|total) (?=(?:under|below|at most|within) )/g,
+      '',
+    )
   let block = /\d,\d|(?:\bnot|\bno)\s+(?:veg|jain|nonveg)|\b(?:ignore|forget|disregard)\b/.test(
     text,
   )
@@ -81,6 +91,13 @@ export function extract(message: string) {
       return ' '
     })
   }
+  // The contract has a minimum spice limit, no enforceable maximum.
+  if (
+    /\b(?:spice (?:under|below|at most)|(?:maximum|at most) spice|(?:must be|only|require) (?:mild|mildly spicy))\b/.test(
+      text,
+    )
+  )
+    block = true
   eat(
     /\b(under|below|less than|within|at most|max(?:imum)?|budget(?: of)?)\s*₹?\s*(\d+(?:\.\d+)?)(?:\s*(?:rupees|inr|rs|minutes?|mins?))?/g,
     (all, op, n) => {
@@ -119,6 +136,10 @@ export function extract(message: string) {
     if (!Number.isInteger(+n) || +n <= 0 || +n > 2147483647) throw Error()
     limits.max_eta_minutes = Math.min(limits.max_eta_minutes ?? Infinity, +n)
   })
+  const mild =
+    /\b(?:(?:preferably|i(?:['’]d| would)? prefer) (?:something )?)?(?:mildly spicy|mild spice)\b/g
+  const preferMild = mild.test(text)
+  if (preferMild) text = text.replace(mild, ' ')
   eat(/\b(?:i am|i'm)\s+(?=$|[, .])/g, () => {})
   eat(/\b(?:at least|minimum) spice (\d+)\b/g, (_, n) => {
     limits.min_spice = Math.max(limits.min_spice ?? 0, +n)
@@ -127,6 +148,18 @@ export function extract(message: string) {
     .replace(/\s+/g, ' ')
     .replace(/^[, .]+|[, .]+$/g, '')
     .trim()
+  if (limits.max_eta_minutes !== undefined)
+    text = text
+      .replace(
+        /\b(?:(?:that|which) )?(?:can |will )?(?:arrive|be delivered|delivered)(?=$|[ ,.])/g,
+        '',
+      )
+      .replace(/ would be nice$/, '')
+  text = text.replace(/\s+/g, ' ').replace(/^[, .]+|[, .]+$/g, '')
+  if (limits.max_eta_minutes !== undefined || limits.max_total !== undefined)
+    text = text
+      .replace(/(?:[, .]+and|[, .]+with)$/, '')
+      .replace(/^(?:and |with )?(?=find |show |suggest |recommend )/, '')
   if (limits.allergens && /(?:\band\b|\bor\b|,)\s*[a-z]/.test(text)) block = true
   if (
     /\b(?:not|never|except|no|avoid|without|exclude|allerg\w*|intoler\w*|free|cannot|under|within|below|budget|max|only|minutes?|mins?|rupees|inr|rs|less than|don't|dont|can't|vegan|halal|restriction\w*)\b|[₹<>]/.test(
@@ -134,8 +167,39 @@ export function extract(message: string) {
     )
   )
     block = true
+  if (!block && ((preferMild && !text) || (limits.diet && /^(?:something|anything)$/.test(text))))
+    text = 'find food'
   const valid = Limits.safeParse(limits)
-  return { text, block: block || !valid.success, limits: valid.success ? valid.data : {} }
+  return {
+    text,
+    ...(preferMild ? { preferMild } : {}),
+    block: block || !valid.success,
+    limits: valid.success ? valid.data : {},
+  }
+}
+// Normalize read-only framing once for both routing and query extraction.
+export function discoveryFrame(raw: string) {
+  return raw
+    .replace(/^please /, '')
+    .replace(
+      /^(?:can|could|would) you (?:please )?(?=show |find |suggest |recommend |list |search |get |tell )/,
+      '',
+    )
+    .replace(
+      /^(?:i(?:['’]d| would) like to see|i(?:['’]m| am) looking for|suggest|recommend|show|find|list)(?: me)? /,
+      'find ',
+    )
+    .replace(/^what (.+?) do you (?:have|offer|serve)\b/, 'find $1')
+    .replace(/\s+please$/, '')
+    .replace(/ (?:for|at) (?:breakfast|lunch|dinner)$/, (match, offset, whole) =>
+      /^(?:(?:find|show|i want) )?(?:a |an |some )?(?:something|anything|light|something light|something cheap|food)$/.test(
+        whole.slice(0, offset),
+      )
+        ? match
+        : '',
+    )
+    .replace(/^find (?:some |a )?(?:something|food) for (breakfast|lunch|dinner)$/, 'find $1')
+    .replace(/^find (?:some )?(?:something|anything|food)$/, 'find food')
 }
 export function literal(raw: string) {
   if (
@@ -232,13 +296,13 @@ export function discovery(query: string) {
 
 // Category-only language can request discovery, never authorize an edit.
 export function interpret(raw: string) {
-  const phrase = raw.replace(
+  const phrase = discoveryFrame(raw).replace(
     /^(?:please )?(?:(?:could|can|would) you )?(?:find|show|get|suggest|recommend)(?: me)? (?:a |an |some )?(?:something |anything )?(?:for )?(breakfast|lunch|dinner|food)(?: options| choices)?$/,
     '$1',
   )
   return (
     literal(phrase) ??
-    (/^(?:(?:show me|find|get me|show|i want) )?(?:a |an )?(dinner|food|lunch|breakfast)$/.test(
+    (/^(?:(?:show me|find|get me|show|i want) )?(?:a |an |some )?(dinner|food|lunch|breakfast)$/.test(
       phrase,
     )
       ? { query: phrase.split(' ').at(-1) ?? raw, edit: false, order: false, quantity: 1 }
