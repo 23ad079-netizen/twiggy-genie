@@ -28,7 +28,7 @@ export function provider(db: Database, env: NodeJS.ProcessEnv, send = fetch): Pl
       {
         role: 'system',
         content:
-          'Propose a food search. Copy query and quantity exactly. If ambiguous set action clarify. Never modify limits or approve anything. Return only the requested object.',
+          'Propose a food search. Copy dish or cuisine and quantity exactly. You may remove only introductory conversational wording. Keep every food qualifier. If ambiguous set action clarify. Never modify limits or approve anything. Return only the requested object.',
       },
       {
         role: 'user',
@@ -85,11 +85,15 @@ export function provider(db: Database, env: NodeJS.ProcessEnv, send = fetch): Pl
       }
       throw new Problem(503, 'MODEL_UNAVAILABLE')
     }
-    const data = await r.json()
-    if (local) return proposal.parse(JSON.parse(data.message.content))
-    const calls = data.choices[0].message.tool_calls
-    if (calls.length !== 1 || calls[0].function.name !== 'propose')
+    try {
+      const data = await r.json()
+      if (local) return proposal.parse(JSON.parse(data.message.content))
+      const calls = data.choices[0].message.tool_calls
+      if (calls.length !== 1 || calls[0].function.name !== 'propose')
+        throw new Problem(503, 'MODEL_INVALID')
+      return proposal.parse(JSON.parse(calls[0].function.arguments))
+    } catch {
       throw new Problem(503, 'MODEL_INVALID')
-    return proposal.parse(JSON.parse(calls[0].function.arguments))
+    }
   }
 }

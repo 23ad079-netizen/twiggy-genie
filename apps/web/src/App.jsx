@@ -36,8 +36,10 @@ const reason = (e) =>
     EMPTY_CART: 'Your cart is empty. Choose a dish before reviewing your order.',
     BUDGET:
       'This change exceeds your budget. Check your cart cap and reduce the quantity or choose a cheaper dish.',
+    RATE_LIMIT:
+      'Too many requests. Wait a minute before trying again. Check your cart before repeating a change.',
     MODEL_LIMIT:
-      'Search is rate limited. Wait a minute before trying again. Cart and tracking still work.',
+      'Search is rate limited. Try later or use Find with a dish name. Cart and tracking still work.',
     MODEL_DISABLED: 'Search is unavailable. Cart and tracking still work.',
     INVALID_INPUT: 'Check your details and try again.',
     INVALID_CREDENTIALS: 'Please check your credentials.',

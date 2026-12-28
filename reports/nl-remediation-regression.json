@@ -1,0 +1,304 @@
+{
+  "scope": "Local isolated PostgreSQL and loopback only",
+  "scripts": [
+    {
+      "suite": "typecheck",
+      "exit": 0,
+      "evidence": []
+    },
+    {
+      "suite": "lint",
+      "exit": 0,
+      "evidence": [
+        "Found 12 warnings.",
+        "Source boundaries and rejection controls passed"
+      ]
+    },
+    {
+      "suite": "build",
+      "exit": 0,
+      "evidence": [
+        "Bundle scan passed 4 files"
+      ]
+    },
+    {
+      "suite": "test",
+      "exit": 0,
+      "evidence": [
+        " Test Files  13 passed (13)",
+        "      Tests  137 passed (137)"
+      ]
+    },
+    {
+      "suite": "test:contracts",
+      "exit": 0,
+      "evidence": [
+        " Test Files  1 passed (1)",
+        "      Tests  14 passed (14)"
+      ]
+    },
+    {
+      "suite": "test:auth",
+      "exit": 0,
+      "evidence": [
+        "PASS 1 minimal live and seed-aware readiness",
+        "PASS 2 unsafe environment, signup validation and cross-origin rejection",
+        "PASS 4 rotation, audience, CSRF, forged ownership, cross-origin and invalid edits",
+        "PASS 5 four diets, aliases, unknown retention, address, stale revision, quote invalidation and isolation",
+        "PASS 6 one concurrent winner and explicit owned session end preserving profile",
+        "PASS 7 coordinate update and forged grant scope or missing logout CSRF denied",
+        "PASS 8 scoped grants, logout and independent process revocation",
+        "PASS 9 expired WEB parent invalidates otherwise valid child",
+        "PASS 10 parent-only revocation blocks an unrevoked child",
+        "PASS 12 persistent login limiter across processes",
+        "PASS 13 only status and generated request ID logged",
+        "auth passed 13",
+        "Verified current-run disposable database removed"
+      ]
+    },
+    {
+      "suite": "test:token",
+      "exit": 0,
+      "evidence": [
+        "PASS 1 minimal live and seed-aware readiness",
+        "PASS 2 token-only 200 and persisted veg",
+        "PASS 3 token-only 200 and persisted jain",
+        "PASS 4 token-only 200 and persisted eggetarian",
+        "PASS 5 token-only 200 and persisted nonveg",
+        "PASS 6 concurrent identical mint isolation and WEB rejection",
+        "PASS 7 unknown restrictions retained and unserved city has no invented pin",
+        "PASS 8 invalid profiles, forged fields, malformed and oversized JSON",
+        "PASS 10 grant insert fault rolls back user, profile and grant",
+        "PASS 11 Phase 1 synthetic HTTP transport with real MCP identity",
+        "PASS 12 expired revoked and disabled evaluator rejection",
+        "PASS 13 persistent evaluator abuse ceiling",
+        "PASS 14 only status and generated request ID logged",
+        "token passed 14",
+        "Verified current-run disposable database removed"
+      ]
+    },
+    {
+      "suite": "test:catalogue",
+      "exit": 0,
+      "evidence": [
+        " Test Files  1 passed (1)",
+        "      Tests  27 passed (27)",
+        "CITY Bengaluru R001 D0003 0.000000 10 0 10 boundary, move, void",
+        "CITY Chennai R024 D0577 2.706383 10 9 19 boundary, move, void",
+        "CITY Delhi R069 D1702 1.357733 10 5 15 boundary, move, void",
+        "CITY Hyderabad R100 D2493 3.071722 10 10 20 boundary, move, void",
+        "CITY Mumbai R062 D1534 1.977846 10 6 16 boundary, move, void",
+        "CITY Pune R035 D0869 1.436311 10 5 15 boundary, move, void",
+        "PASS 2 real R001/D0001, restaurant rating, name, normalized cuisine and literal SQL-like input",
+        "PASS 3 eight hostile descriptions, nonlocal inspection and synthetic labels cannot alter decisions",
+        "PASS 4 independent intent 1 oracle matches all four persisted evaluator candidates and grouped rank",
+        "PASS 5 unserved locations and unresolved profile restrictions fail closed",
+        "PASS 6 effective closure and stock loss",
+        "PASS 7 persisted basket append and new, caps, mixed restaurants, no mutation or quote invalidation",
+        "PASS 8 live database clock and actual search plan",
+        "Catalogue integration groups passed 8",
+        "Verified current-run disposable database removed"
+      ]
+    },
+    {
+      "suite": "test:cart",
+      "exit": 0,
+      "evidence": [
+        "PASS 1 empty read, unauthorized access, missing CSRF and forged fields",
+        "PASS 2 two portions, live search, menu, cart and persisted observed price agree",
+        "PASS 3 swap inheritance, set 99, merged overflow, safe explicit replacement, stale removal and unavailable removal",
+        "PASS 4 concurrent equivalent key, lost response replay, changed payload and cross-user isolation",
+        "PASS 5 two tabs with same version and simultaneous unkeyed cart creation",
+        "PASS 6 receipt completion fault rolls B back, preserves A and resumes once",
+        "PASS 7 crash after A, recovery in independent server process, inactive target refusal and completed replay",
+        "PASS 8 intervening policy revision fences pending mutation",
+        "PASS 9 business rejection remains final after availability changes",
+        "PASS 10 internal GENIE access, wrong audience, expired parent and revoked session",
+        "PASS 11 HTTP logging restricted to generated request IDs and status",
+        "cart groups passed 11",
+        "Verified current-run disposable database removed"
+      ]
+    },
+    {
+      "suite": "test:policy",
+      "exit": 0,
+      "evidence": [
+        " Test Files  1 passed (1)",
+        "      Tests  10 passed (10)",
+        "PASS 1 policy-only creation and independent allergen commit on invalid swap",
+        "PASS 2 stale and invalid edits retain limits, invalid envelope writes nothing, restorative swap and unsafe replacement",
+        "PASS 3 unknown exclusion, explicit block, invalid resolution, strict union, removal without resetting limits",
+        "PASS 4 new diet blocks old line, restorative swap and four authenticated diets",
+        "PASS 5 closure, stock loss, live price discrepancy, set acknowledgement and closed-line removal",
+        "PASS 6 inclusive cap, under by one paisa, whole basket maximum prep and ETA boundary",
+        "PASS 7 unsupported location cannot use zero ETA and overflow rolls back",
+        "PASS 8 HTTP logging restricted to generated request IDs and status",
+        "policy groups passed 8",
+        "Verified current-run disposable database removed"
+      ]
+    },
+    {
+      "suite": "test:checkout",
+      "exit": 0,
+      "evidence": [
+        "PASS 1 preview, version, ownership, authentication, CSRF, forged totals, missing and invented secret, ordinary atomic purchase",
+        "PASS 2 used, conflicting and foreign replay rejected, lost response recovered via body key",
+        "PASS 3 immutable approved amounts, destination and item content after profile and catalogue edits",
+        "PASS 4 supersession, explicit refusal, void, exclusive expiry, edited cart and profile",
+        "PASS 5 observed price mismatch, restoration before or after denial, closure and stock",
+        "PASS 6 database guard plus tampered snapshot and fabricated EXTRA parent rejected",
+        "PASS 7 failed swap commits new exclusion, concrete blocker despite false flag, unresolved policy",
+        "PASS 8 synthetic threshold paise 199999",
+        "PASS 9 synthetic threshold paise 200000",
+        "PASS 10 synthetic threshold paise 200001",
+        "PASS 11 real D0001 x6, explicit EXTRA required, shared expiry, budget beats second approval and fresh success",
+        "PASS 12 concurrent same-key recovery",
+        "PASS 13 distinct keys race one consumption",
+        "PASS 14 placement vs versioned edit",
+        "PASS 15 placement vs profile cap",
+        "PASS 16 full rollback at approval_events",
+        "PASS 17 full rollback at order_items",
+        "PASS 18 full rollback at order_status_history",
+        "PASS 19 full rollback at requests",
+        "PASS 20 retry after rollback creates exactly one purchase",
+        "PASS 21 HOST service attestation without undocumented field",
+        "PASS 22 independent Genie recovery valid",
+        "PASS 23 independent Genie recovery tampered",
+        "PASS 24 independent Genie recovery missing",
+        "PASS 25 independent Genie recovery rotated",
+        "PASS 26 independent Genie recovery expired",
+        "PASS 27 exact evaluator grant, centroid quote, ordinary host semantics",
+        "PASS 28 missing location prevents preview",
+        "PASS 29 real database clock, synthetic open window, 300 second TTL and live conditional consumption",
+        "checkout 29 groups passed",
+        "Verified current-run disposable database removed"
+      ]
+    },
+    {
+      "suite": "test:lifecycle",
+      "exit": 0,
+      "evidence": [
+        "PASS 1 all exact deadlines, preceding milliseconds, terminal stability and next_due_at",
+        "PASS 2 foreign tracking, cancellation and stream return 404",
+        "PASS 3 independent Express invocation and pool after 151s catch up once",
+        "PASS 4 independent concurrent overdue reconciliation",
+        "PASS 5 PLACED cancellation is idempotent and terminal",
+        "PASS 6 ACCEPTED cancellation at 44.999 and stale PLACED denial with committed history at 45",
+        "PASS 7 two pools cancel against preparation",
+        "PASS 8 terminal SSE sequence replay and invalid cursor recovery",
+        "PASS 9 live stream holds no PostgreSQL lease while waiting, client abort",
+        "lifecycle 9 groups passed",
+        "Verified current-run disposable database removed"
+      ]
+    },
+    {
+      "suite": "test:agent",
+      "exit": 0,
+      "evidence": [
+        "PASS nested order, reload, displayed consent scripted 952 ms",
+        "PASS shared concurrent reservation, cooldown, takeover and stale fence",
+        "PASS high value and replay 92",
+        "Verified current-run disposable database removed",
+        "PASS local post-commit cut and turn recovery, no duplicate, no transaction during stream wait",
+        "PASS recovery nested requests 113",
+        "Verified current-run disposable database removed"
+      ]
+    },
+    {
+      "suite": "test:turns",
+      "exit": 0,
+      "evidence": []
+    },
+    {
+      "suite": "test:providers",
+      "exit": 0,
+      "evidence": []
+    },
+    {
+      "suite": "test:web",
+      "exit": 0,
+      "evidence": []
+    },
+    {
+      "suite": "test:mcp",
+      "exit": 0,
+      "evidence": [
+        "PASS local route order, Node entry import, HTTPS and isolated TLS endpoint configuration",
+        "PASS local routing model, old query denial, method, SPA and production asset",
+        "PASS two independent evaluator identities, exact eight schemas and annotations [ '200/2026-07-28/application/json' ] [",
+        "PASS legacy 2025-11-25 initialize, 202, list, SSE view",
+        "PASS 15 local rehearsal tasks",
+        "PASS HTTP auth, origin, spoofed metadata, verbs, malformed RPC, strict quantities and forged fields",
+        "PASS two owners isolated, B before and after foreign order attempts {\"before\":{\"active\":0,\"portions\":0,\"versions\":1,\"receipts\":1,\"live\":0,\"approvals\":1,\"orders\":1,\"states\":[\"PLACED\"]},\"after\":{\"active\":0,\"portions\":0,\"versions\":1,\"receipts\":1,\"live\":0,\"approvals\":1,\"orders\":1,\"states\":[\"PLACED\"]},\"A\":{\"active\":1,\"portions\":2,\"versions\":1,\"receipts\":1,\"live\":0,\"approvals\":0,\"orders\":0,\"states\":null}}",
+        "PASS concurrent cart and placement receipts {\"active\":0,\"portions\":0,\"versions\":1,\"receipts\":2,\"live\":0,\"approvals\":1,\"orders\":1,\"states\":[\"PLACED\"]}",
+        "PASS routed WEB filters, nested menu and invalid parameters",
+        "PASS REST/MCP bidirectional parity, concurrent duplicate, prices, profile, approval, tracking and cancellation {\"active\":0,\"portions\":0,\"versions\":6,\"receipts\":1,\"live\":0,\"approvals\":2,\"orders\":2,\"states\":[\"PLACED\",\"PREPARING\"]}",
+        "PASS expired parent, revocation, expiration, disabled user, SDK and independent HTTP denial before dispatch",
+        "PASS eggetarian, explicit exclusion, unresolved allergy, failed swap and six edit variants",
+        "PASS distinct keys, lost challenge, policy vs purchase {\"active\":1,\"portions\":0,\"versions\":3,\"receipts\":1,\"live\":0,\"approvals\":2,\"orders\":2,\"states\":[\"PLACED\",\"PLACED\"]}",
+        "PASS supersession, EXTRA omission, exclusive expiry, unsupported location, closure, overflow, contradictory metadata and DB missing metadata denial",
+        "PASS eight original descriptions neutralized without ranking drift or writes, synthetic labels suppressed",
+        "PASS simulated missing allergen metadata fails closed through MCP",
+        "PASS aborted blocked POST, pools released, no partial change {\"lifecycle\":{\"active\":0,\"started\":229,\"aborted\":1,\"disposed\":229,\"failed\":0,\"deadlines\":0,\"timers\":0},\"after\":{\"active\":0,\"portions\":0,\"versions\":0,\"receipts\":0,\"live\":0,\"approvals\":0,\"orders\":0,\"states\":null}}",
+        "PASS zero outbound fetch attempts from production server and SDK harness",
+        "Verified current-run disposable database removed"
+      ]
+    },
+    {
+      "suite": "test:transport",
+      "exit": 0,
+      "evidence": [
+        "Verified current-run disposable database removed"
+      ]
+    },
+    {
+      "suite": "test:integrity",
+      "exit": 0,
+      "evidence": [
+        "NL inventories verified 72 27",
+        "Verified historical pins, unchanged baseline 70 release 72 support 24 tamper rejected",
+        "Direct pins and workspace links match lock. Installed versions checked: true"
+      ]
+    }
+  ],
+  "additional": {
+    "browser-language": [
+      "PASS PostgreSQL 18.4 nine runtime privilege denials",
+      "browser passed",
+      "local reconciliation { orders: 1, cancelled: 0, approvals: 1, active: 0 } nested HTTP 104",
+      "Verified current-run disposable database removed"
+    ],
+    "browser-memory": [
+      "PASS PostgreSQL 18.4 nine runtime privilege denials",
+      "browser passed",
+      "local reconciliation { orders: 1, cancelled: 0, approvals: 1, active: 0 } nested HTTP 96",
+      "Verified current-run disposable database removed"
+    ],
+    "browser-recheck": [
+      "PASS PostgreSQL 18.4 nine runtime privilege denials",
+      "browser passed",
+      "local reconciliation { orders: 3, cancelled: 1, approvals: 4, active: 0 } nested HTTP 147",
+      "Verified current-run disposable database removed"
+    ],
+    "limits": [
+      "PASS local provider fixture { calls: 1, status: 404 }",
+      "PASS local provider fixture { calls: 1, status: 503 }",
+      "PASS local provider fixture { calls: 1, status: 'timeout' }",
+      "PASS local provider fixture { calls: 1, status: 429 }",
+      "PASS auth rate, reservation rejection, cart preserved",
+      "PASS actual minute expiry, requests available, zero purchases",
+      "Verified current-run disposable database removed"
+    ],
+    "denials": [
+      "DENIED D0083 DIET",
+      "DENIED D1653 DIET",
+      "DENIED D0377 ALLERGEN",
+      "Verified current-run disposable database removed"
+    ]
+  },
+  "lint": {
+    "warnings": 12,
+    "infos": 218
+  },
+  "cluster": "stopped"
+}

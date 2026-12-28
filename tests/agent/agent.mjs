@@ -21,10 +21,52 @@ export async function exercise(action, db) {
     nested = 0
   const plan = async (p) => {
     calls++
+    if (mode === 'clarify') return { action: 'clarify', query: '', quantity: 1 }
     if (mode === '429') throw new Problem(429, 'MODEL_LIMIT')
     if (mode === 'attack') return { action: 'place_order', approved: true }
     return { action: 'search', query: p.query, quantity: p.quantity }
   }
+  const sample = process.env.LOCAL_NL
+  const trace = []
+  const usage = { input: 0, output: 0 }
+  const originalFetch = globalThis.fetch
+  if (sample)
+    globalThis.fetch = async (url, init) => {
+      if (String(url).endsWith('/mcp') && typeof init?.body === 'string') {
+        const msg = JSON.parse(init.body)
+        if (msg.method === 'tools/call') {
+          const { name, arguments: args } = msg.params
+          trace.push({
+            name,
+            args: Object.fromEntries(
+              Object.entries(args).filter(([key]) =>
+                [
+                  'query',
+                  'quantity',
+                  'restaurant_id',
+                  'dish_id',
+                  'basket_mode',
+                  'action',
+                  'limits',
+                  'cuisine',
+                  'block',
+                  'replace_dish_id',
+                ].includes(key),
+              ),
+            ),
+          })
+        }
+      }
+      if (String(url) === 'http://127.0.0.1:11434/api/chat') {
+        calls++
+        const response = await originalFetch(url, init)
+        const data = await response.clone().json()
+        usage.input += data.prompt_eval_count ?? 0
+        usage.output += data.eval_count ?? 0
+        return response
+      }
+      return originalFetch(url, init)
+    }
   const apps = []
   const srv = createServer((req, res) => {
     if (req.url === '/mcp') {
@@ -61,14 +103,16 @@ export async function exercise(action, db) {
       db,
       env,
       () => {},
-      () => new Date(Date.parse('2026-06-02T19:00:00+05:30') + elapsed),
-      live ? undefined : plan,
+      sample === 'actual'
+        ? undefined
+        : () => new Date(Date.parse('2026-06-02T19:00:00+05:30') + elapsed),
+      live || sample === 'held' ? undefined : plan,
     )
   apps.push(make(), make())
   const sql = async (s, a = []) => transaction(db, async (c) => (await c.query(s, a)).rows)
   const purchases = async () => Number((await sql('select count(*) as n from orders'))[0].n)
   try {
-    const create = async () => {
+    const create = async (patch = {}) => {
       const result = await fetch(origin + '/api/signup', {
         method: 'POST',
         headers: { origin, 'content-type': 'application/json' },
@@ -83,6 +127,7 @@ export async function exercise(action, db) {
             lat: 13.04221,
             lng: 77.61355,
             address: 'test',
+            ...patch,
           },
         }),
       })
@@ -126,6 +171,45 @@ export async function exercise(action, db) {
       }
       return { run, headers }
     }
+    if (sample === 'limits') {
+      const { mock } = await import('../checkpoint-h/quota.mjs')
+      const { reserve } = await import('../../apps/server/dist/auth/limits.js')
+      for (const status of [404, 503, 'timeout', 429]) {
+        if (status === 'timeout') await new Promise((r) => setTimeout(r, 61000))
+        const result = await mock(db, status)
+        console.log('PASS local provider fixture', result)
+      }
+      const { run } = await create()
+      assert((await run('add Mysore Masala Dosa from R001')).cart_changed)
+      await reserveInference(db, 'test', 'synthetic', 6000)
+      await assert.rejects(reserveInference(db, 'test', 'synthetic', 401), /MODEL_LIMIT/)
+      assert.equal((await run('show my cart')).cart_changed.cart.total, 343)
+      for (let i = 0; i < 10; i++) await reserve(db, 'login', 'fixture', 'test')
+      await assert.rejects(reserve(db, 'login', 'fixture', 'test'), /RATE_LIMIT/)
+      console.log('PASS auth rate, reservation rejection, cart preserved')
+      await new Promise((r) => setTimeout(r, 61000))
+      await reserve(db, 'login', 'fixture', 'test')
+      await reserveInference(db, 'test', 'synthetic', 401)
+      assert.equal(await purchases(), 0)
+      console.log('PASS actual minute expiry, requests available, zero purchases')
+      return
+    }
+    if (sample)
+      return await (await import('./nl.mjs')).exerciseNL({
+        create,
+        origin,
+        sql,
+        trace,
+        sample,
+        mode: (m) => {
+          mode = m
+        },
+        count: () => calls,
+        usage,
+        advance: (ms) => {
+          elapsed += ms
+        },
+      })
     if (action !== 'agent-recovery') {
       const { run, headers } = await create()
       const before = Date.now()
@@ -172,7 +256,7 @@ export async function exercise(action, db) {
       await run('no', undefined, { turn_id: placed.body.turn_id }, 409)
       assert.equal((await run('track order')).receipt.order.status, 'PLACED')
       assert.equal((await run('cancel order')).receipt.order.status, 'CANCELLED')
-      assert.equal(calls, 1)
+      assert.equal(calls, 0)
       const alt = await run('add Mysore Masala Dosa from R001')
       assert.equal(alt.cart_changed.cart.items.length, 1)
       const swap = await run('swap dosa for something less spicy')
@@ -237,11 +321,11 @@ export async function exercise(action, db) {
       assert.equal((await run('yes', lost.quote.display_id)).error.code, 'REPREVIEW_REQUIRED')
       const review = await run('review')
       mode = '429'
-      assert.equal((await run('order pizza under 300')).error.code, 'MODEL_LIMIT')
+      assert.equal((await run('suggest pizza under 300')).error.code, 'MODEL_LIMIT')
       assert(!(await run('yes', review.quote.display_id)).receipt)
       assert.equal((await run('show cart')).cart_changed.cart.limits.max_total, 299.99)
       mode = 'attack'
-      assert((await run('order pizza')).text_delta)
+      assert((await run('suggest pizza')).text_delta)
       assert((await run('no sesame')).cart_changed.cart.policy_blocked)
       assert.equal(await purchases(), 0)
       assert.equal((await fetch(origin + '/api/cart', { headers })).status, 200)
@@ -280,6 +364,7 @@ export async function exercise(action, db) {
     )
     console.log('PASS recovery nested requests', nested)
   } finally {
+    globalThis.fetch = originalFetch
     srv.closeAllConnections()
     srv.close()
   }

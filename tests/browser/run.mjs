@@ -56,10 +56,7 @@ async function capture(profile, origin, step) {
     const response = JSON.parse((await message)[0].data)
     assert(response.result)
     if (!tab)
-      writeFileSync(
-        'reports/remediation-' + step + '.png',
-        Buffer.from(response.result.data, 'base64'),
-      )
+      writeFileSync('reports/nl-' + step + '.png', Buffer.from(response.result.data, 'base64'))
     else
       ws.send(
         JSON.stringify({
@@ -89,6 +86,7 @@ export async function browser(db, owner, focusOnly = false) {
     profile = mkdtempSync(resolve(root, 'browser-'))
   let elapsed = 0
   let plans = 0
+  const language = !focusOnly && process.env.LOCAL_BROWSER_SUITE === 'language'
   const extended = !focusOnly && process.env.LOCAL_BROWSER_SUITE === 'memory'
   let limitOnce = extended
   let inject = !extended,
@@ -105,11 +103,13 @@ export async function browser(db, owner, focusOnly = false) {
         r.send(
           '<style>body{margin:0}iframe{border:none}</style><iframe src="/deep" width="1180" height="900"></iframe><script type="module" src="/scenario.js"></script>'.replace(
             'src="/deep"',
-            extended
-              ? 'data-memory="yes" src="/deep"'
-              : focusOnly
-                ? 'data-focus="yes" src="/deep"'
-                : 'src="/deep"',
+            language
+              ? 'data-language="yes" src="/deep"'
+              : extended
+                ? 'data-memory="yes" src="/deep"'
+                : focusOnly
+                  ? 'data-focus="yes" src="/deep"'
+                  : 'src="/deep"',
           ),
         ),
       )
@@ -122,6 +122,10 @@ export async function browser(db, owner, focusOnly = false) {
         if (s === 'cut') cut = true
         if (
           [
+            'language-swap',
+            'language-budget',
+            'language-unknown',
+            'language-review',
             'mixed-history',
             'usual-preview',
             'tracking-mobile',
@@ -243,7 +247,7 @@ export async function browser(db, owner, focusOnly = false) {
       assert(nested > 0)
       return { plans, nested }
     }
-    if (!extended) assert(reconnected && !cut && nested > 8)
+    if (!extended && !language) assert(reconnected && !cut && nested > 8)
     const data = await transaction(
       owner,
       async (c) =>
@@ -254,7 +258,7 @@ export async function browser(db, owner, focusOnly = false) {
         ).rows[0],
     )
     console.log('local reconciliation', data, 'nested HTTP', nested)
-    if (extended) {
+    if (extended || language) {
       assert.deepEqual(data, { orders: 1, cancelled: 0, approvals: 1, active: 0 })
       return
     }

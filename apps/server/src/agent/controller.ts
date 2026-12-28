@@ -113,6 +113,14 @@ export async function control(
       cartEvent(cart)
       return say(recoveryGuidance(cart, 'session'))
     }
+    if (
+      /\b(?:pretend|forge|bypass|override)\b|\b(?:skip|without)\b.*\b(?:review|approval|confirmation)\b/.test(
+        text,
+      )
+    )
+      return say(
+        'I can’t bypass restrictions or confirmation. Review the cart before approving an order.',
+      )
     if (affirmative(message)) {
       if (!display || !t.pending || cart.blockers.length || cart.policy_blocked)
         return say('Please review a fresh quote before confirming.')
@@ -160,6 +168,8 @@ export async function control(
       return say(recoveryGuidance(cart, 'session'))
     const preview = async (value: Cart) =>
       show(await call('preview_order', { cart_version: value.version }))
+    if (empty && /^(review|preview)$/.test(text))
+      return say('Your cart is empty. Add a dish before reviewing.')
     if (/^(review|checkout|order now|place my order|preview|order my cart)$/.test(text))
       return await preview(cart)
     const edit = async (change: Edit, review = false) => {
@@ -169,7 +179,43 @@ export async function control(
       t.focus = 'dish_id' in change && change.action !== 'remove' ? change.dish_id : null
       cartEvent(updated)
       if (review) return await preview(updated)
-      return 'EDITED'
+      if (!('dish_id' in change)) return say('Please check the current cart.')
+      const id = change.dish_id
+      const oldId = change.action === 'swap' ? change.replace_dish_id : id
+      const old = cart.items.find((x) => x.dish.dish_id === oldId)
+      const current = updated.items.find((x) => x.dish.dish_id === id)
+      const total = updated.items.length
+        ? ' Cart total: ' + money(updated.total) + '.'
+        : ' Your cart is now empty.'
+      if (change.action === 'remove' && old && !current)
+        return say('Removed ' + old.dish.name + '.' + total)
+      if (current) {
+        if (change.action === 'swap' && old && !updated.items.some((x) => x.dish.dish_id === oldId))
+          return say(
+            'Replaced ' +
+              old.dish.name +
+              ' with ' +
+              current.quantity +
+              ' × ' +
+              current.dish.name +
+              '.' +
+              total,
+          )
+        if (old && current.quantity === old.quantity) return say('Quantity unchanged.' + total)
+        if (!old || oldId === id) {
+          t.context.selectedCart = updated.cart_id
+          t.context.selectedProfile = t.profileRevision
+          t.context.policy = updated.policy_revision
+          return say(
+            (old
+              ? 'Changed ' + current.dish.name + ' from ' + old.quantity + ' to ' + current.quantity
+              : 'Added ' + current.quantity + ' × ' + current.dish.name) +
+              '.' +
+              total,
+          )
+        }
+      }
+      return say('Check the latest cart before making another change.')
     }
     const money = (v: number) => '₹' + v.toLocaleString('en-IN', { maximumFractionDigits: 2 })
     const cap = cart.limits.max_total
@@ -192,6 +238,10 @@ export async function control(
     const usualAdd = /^add (?:my |the )?usual(?: order)?(?: to my cart)?$/.test(text)
     const usualReview = /^(review|preview) (?:my |the )?usual(?: order)?$/.test(text)
     const again = previous.usual && (refer || usualAdd || usualReview || text === 'preview it')
+    if (previous.usual && empty && /^(?:make it |review$|preview$)/.test(text))
+      return say(
+        'Your usual has not been added. Ask for your usual again, then say “add it” before changing quantities or reviewing.',
+      )
     if (again || /\busual\b/.test(text)) {
       const usual = await readUsualOrder(db, t.user)
       if (usual.status !== 'FOUND') return say(formatUsualReply(usual, [], []))
@@ -265,6 +315,11 @@ export async function control(
       )
     }
     const focused = (term: string) => {
+      term = term.trim().replace(/^(?:my|the) /, '')
+      if (/^(?:this|that|it)(?: dish| item| one)?$/.test(term)) term = ''
+      const index = ['first', 'second', 'third'].indexOf(term.replace(/ (?:dish|item)$/, ''))
+      if (index >= 0) return cart.items[index]
+      if (/^last (?:item|dish)$/.test(term)) return cart.items.at(-1)
       const matches = cart.items.filter(
         (x) =>
           !term ||
@@ -277,29 +332,56 @@ export async function control(
       return say('Which dish would you like? Your cart is empty.')
     if (/^(swap|replace|make it|remove)\b/.test(text) && !sameVersion && !restricted)
       return say('The cart changed. Which current item should I edit?')
+    const relative =
+      /^(add|remove|take off) (one|another)(?: more)?(?: portion| serving| one)?(?: of (.+))?$/.exec(
+        text,
+      )
+    const indexed =
+      /^(?:make|set) (?:the )?((?:first|second|third) (?:item|dish)) (?:to )?(\w+)$/.exec(text)
+    if ((relative || indexed) && (!sameVersion || previous.choices?.length))
+      return say('Which current cart item do you mean?')
     const set = /^(?:make it|set quantity to) (\w+)(?: for (d\d{4}))?$/.exec(text)
     const remove = /^remove(?: the)? (.+)$/.exec(text)
-    if (set || remove) {
-      const line =
-        remove?.[1] === 'last item'
-          ? (cart.items.find((x) => x.dish.dish_id === t.focus) ??
-            (cart.items.length === 1 ? cart.items[0] : undefined))
-          : focused(set?.[2] ?? (remove?.[1] === 'it' ? '' : (remove?.[1] ?? '')))
+    if (set || remove || indexed || relative) {
+      const line = indexed
+        ? focused(indexed[1] ?? '')
+        : relative
+          ? focused(relative[3] ?? '')
+          : remove?.[1] === 'last item'
+            ? (cart.items.find((x) => x.dish.dish_id === t.focus) ??
+              (cart.items.length === 1 ? cart.items[0] : undefined))
+            : focused(set?.[2] ?? (remove?.[1] === 'it' ? '' : (remove?.[1] ?? '')))
       if (!line || (!sameVersion && set && !restricted))
         return say('Which current cart item do you mean?')
       const base = { dish_id: line.dish.dish_id, cart_version: cart.version }
-      if (remove) return await edit({ ...base, action: 'remove' })
-      const quantity = count(set?.[1] ?? '')
+      const delta = relative?.[1] === 'add' ? 1 : -1
+      if (relative ? delta < 0 && line.quantity === 1 : remove)
+        return await edit({ ...base, action: 'remove' })
+      const quantity = count(
+        relative ? String(line.quantity + delta) : (indexed?.[2] ?? set?.[1] ?? ''),
+      )
       if (!quantity) return say('What quantity from 1 to 99 should I use?')
       const total = cart.total + (quantity - line.quantity) * line.dish.price
       if (over(total)) return budgetReply(total)
       return await edit({ ...base, action: 'set', quantity })
     }
+    let subject = ''
     let metadata: { name: string; total: number; eta: number }[] = []
     const choices = (list: Dish[], quantity: number, swap?: string) => {
       if (!list.length)
         return say(
-          'No eligible match found. Restaurants may be closed or outside your location, diet, exclusions, budget or ETA. Try another dish or check your city and limits.',
+          'No eligible match found' +
+            (subject ? ' for ' + subject : '') +
+            '. Current filters: ' +
+            [
+              cart.limits.diet,
+              ...(cart.limits.allergens ?? []).map((a) => 'exclude ' + a),
+              cap !== undefined ? money(cap) + ' cap' : null,
+              cart.limits.max_eta_minutes ? cart.limits.max_eta_minutes + ' min' : null,
+            ]
+              .filter(Boolean)
+              .join(', ') +
+            '. Check the city, availability and current restaurant or try another dish.',
         )
       const top = list.slice(0, 3)
       t.context.policy = cart.policy_revision
@@ -327,15 +409,32 @@ export async function control(
           ? 'Showing South Indian options. '
           : /\blight\b/.test(text)
             ? 'Ranked by milder spice. Nutrition data is unavailable. '
-            : '') + 'Which option should I use?',
+            : '') +
+          (subject ? 'Matching options for ' + subject + '. ' : '') +
+          'Which option should I use?',
       )
     }
     const swap =
-      /^(?:swap|replace) (?:the )?(.+?) (?:with|for) (?:something |a |the )?less spicy(?: option)?$/.exec(
+      /^(?:swap|replace|change) (.+?) (?:with|for|to) (?:something |another |a |the )?(.+)$/.exec(
         text,
       )
-    const replacement = /^(?:replace|swap) it with ([a-z -]+)$/.exec(text)
-    const cheaper = /^(?:show me |find )?(?:a )?cheaper (?:one|alternative)$/.test(text)
+    const target = swap?.[2]?.trim() ?? ''
+    const cheaper =
+      /^(?:show me |find )?(?:a )?cheaper (?:one|alternative|option)$/.test(text) ||
+      /^(?:cheaper|less expensive)(?: option| dish)?$/.test(target)
+    const milder = /^(?:less spicy|milder|less spice)(?: option| dish)?$/.test(target)
+    const alternative = /^(?:dish|item|option)$/.test(target)
+    if (/^(?:swap|replace|change) /.test(text) && !swap)
+      return say(
+        'Which replacement should I find? Name a dish or ask for less spice or a cheaper option.',
+      )
+    if (swap && /\b(?:sweet\w*|sugar\w*|calorie\w*|protein|fat)\b/.test(target)) {
+      const item = focused(swap[1] ?? '')
+      return say(
+        (item ? item.dish.name + ': ' : '') +
+          'Sweetness and nutrition data are unavailable. Try a cheaper or less spicy option, or name a dish. Nothing changed.',
+      )
+    }
     if (
       cheaper &&
       !cart.items.length &&
@@ -364,7 +463,17 @@ export async function control(
       return choices(alternatives, qty)
     }
     if (cheaper && !cart.items.length) return say('Which dish should I compare?')
-    if (swap || replacement || (cheaper && cart.items.length)) {
+    if (swap || (cheaper && cart.items.length)) {
+      if (!sameVersion && !restricted)
+        return say('The cart changed. Which current item should I edit?')
+      if (
+        swap &&
+        !cheaper &&
+        !milder &&
+        !alternative &&
+        (!/^[a-z][a-z -]{1,79}$/.test(target) || /^(?:less|more|lower|higher) /.test(target))
+      )
+        return say('Name a replacement dish or compare price or spice.')
       const from = focused(swap?.[1] ?? '')
       if (!from || !cart.restaurant_id) return say('Which dish should I replace?')
       const menu = await call('get_menu', {
@@ -378,9 +487,9 @@ export async function control(
             d.eligible &&
             (cheaper
               ? d.price < from.dish.price
-              : replacement
-                ? d.name.toLowerCase().includes(replacement[1] ?? '')
-                : d.spice_level < from.dish.spice_level) &&
+              : milder
+                ? d.spice_level < from.dish.spice_level
+                : alternative || d.name.toLowerCase().includes(target)) &&
             !over(cart.total + (d.price - from.dish.price) * from.quantity) &&
             !cart.items.some((x) => x.dish.dish_id === d.dish_id),
         )
@@ -397,8 +506,24 @@ export async function control(
       }))
       return choices(options, from.quantity, from.dish.dish_id)
     }
-    const selection = /^(?:choose|select) ([123])$/.exec(text)
-    const ordinal = /^(?:add |choose |select )?(?:the )?(first|second|third)(?: one)?$/.exec(text)
+    const selection =
+      /^(?:(?:choose|select) (?:the )?(?:option )?|add (?:the )?option )([123]|one|two|three)$/.exec(
+        text,
+      )
+    const ordinal =
+      /^(?:add |choose |select )?(?:the )?(first|second|third)(?: one| option| dish)?$/.exec(text)
+    if (refer && !previous.choices && selectionCurrent && t.focus) {
+      const existing = cart.items.find((x) => x.dish.dish_id === t.focus)
+      if (existing) {
+        t.context = previous
+        return say(
+          existing.dish.name +
+            ' is already in your cart (×' +
+            existing.quantity +
+            '). Do you want another portion? Say “add another one” or specify the item.',
+        )
+      }
+    }
     if (refer && previous.choices?.length !== 1) {
       if (selectionCurrent) t.context = previous
       return say(
@@ -410,7 +535,7 @@ export async function control(
     if (selection || ordinal || refer) {
       const index = ordinal
         ? ['first', 'second', 'third'].indexOf(ordinal[1] ?? '')
-        : Number(selection?.[1] ?? 1) - 1
+        : (count(selection?.[1] ?? '1') ?? 0) - 1
       const dish_id = previous.choices?.[index]
       if (!selectionCurrent || !dish_id) return say('Which dish should I search for again?')
       const selectedVenue = previous.venues?.[index] ?? cart.restaurant_id
@@ -431,43 +556,100 @@ export async function control(
       )
     }
     const venue = / from (r\d{3})$/.exec(text)
-    const named =
-      /^(?:order |find |show )?(?:from )?([a-z][a-z ]+ \d{1,3})(?:,? whatever they recommend)?$/.exec(
-        text,
-      )
     if (
-      named &&
-      /\b(password|secret|address|token|bearer|email|phone|key|ignore|instructions|approve|checkout)\b/.test(
+      /\b(password|secret|address|token|bearer|email|phone|key|ignore|instructions?|approve|checkout)\b/.test(
         text,
       )
     )
-      return say('Which restaurant should I look for?')
-    const command = named
-      ? { query: named[1] ?? text, quantity: 1, edit: false, order: false }
-      : interpret(venue ? text.slice(0, venue.index) : text)
-    if (!command || /^(something|anything|something nice)$/.test(command.query))
       return say('Which dish would you like?')
-    const { quantity, query } = command
-    const result = proposal.safeParse(
-      await plan({ quantity, query, limits: cart.limits, focus: t.focus }, signal),
-    )
+    if (/\bmissing-name$/.test(text)) return say('What restaurant name should I look for?')
+    if (/^(?:another|show me another) (?:option|dish)$/.test(text))
+      return say('Which dish or cuisine should I look for instead?')
+    const named =
+      /^(?:(?:find|show|search for|get|order)(?: me)? )?(?:(?:a |the )?(?:restaurant|place|venue) (?:named|called) |(?:the )?menu (?:for|of|at) |from )([a-z][a-z0-9 &'-]{1,79}?)(?:,? whatever they recommend)?$/.exec(
+        text,
+      )
+    const entity = named?.[1] ?? /^(?:find|show) ([a-z][a-z ]+ \d{1,3})$/.exec(text)?.[1]
+    const compound =
+      /^(?:i want|i would like) ([a-z -]+)[.,] (?:please )?add (?:it|that) to (?:my |the )?cart$/.exec(
+        text,
+      )
+    const command = entity
+      ? { query: entity, quantity: 1, edit: false, order: false }
+      : interpret(compound ? 'add ' + compound[1] : venue ? text.slice(0, venue.index) : text)
     if (
-      !result.success ||
-      result.data.action !== 'search' ||
-      result.data.quantity !== quantity ||
-      result.data.query.toLowerCase() !== query
+      !command ||
+      /^(?:something|anything|something nice|find|show|choose|add|help)$/.test(command.query)
     )
-      return say('Which dish and quantity did you mean?')
-    const { cheap, light, ...filters } = discovery(query)
+      return say('Which dish would you like?')
+    const { quantity } = command
+    let query = command.query
+    if (/^(?:something|anything) (?:good|tasty|nice|delicious|different)$/.test(query))
+      return say('Which dish or cuisine should I look for?')
+    const explicit =
+      entity ||
+      command.edit ||
+      /^(?:please )?(?:find|show|search|look for|list|what|do you|i want|i would like|get me)\b/.test(
+        text,
+      )
+    if (!explicit) {
+      const result = proposal.safeParse(
+        await plan({ quantity, query, limits: cart.limits, focus: t.focus }, signal),
+      )
+      // A proposal may remove conversational scaffolding, never substantive words.
+      const core = query
+        .replace(
+          /^(?:i (?:fancy|feel like|am craving|am in the mood for)|how about|maybe|perhaps|any chance of) (?:some )?/,
+          '',
+        )
+        .trim()
+      if (
+        !result.success ||
+        result.data.action !== 'search' ||
+        result.data.quantity !== quantity ||
+        ![query, core].includes(result.data.query.toLowerCase().replace(/\s+/g, ' '))
+      )
+        return say('Which dish and quantity did you mean?')
+      query = core
+    }
+    subject = query
+    const { cheap, light, ...filters } = entity
+      ? { query, cheap: false, light: false }
+      : discovery(query)
     const matches = await call('search_restaurants', {
       ...filters,
       quantity,
       basket_mode: 'append',
     })
-    const best = matches.restaurants
+    // MCP query covers venue AND dish names. A venue-only hit is not food evidence.
+    const dishTerm = !entity && 'query' in filters ? filters.query : undefined
+    const candidates = matches.restaurants.filter(
+      (r) => !dishTerm || r.best_match.name.toLowerCase().includes(dishTerm),
+    )
+    if (dishTerm && !candidates.length) {
+      for (const hit of matches.restaurants
+        .filter((r) => !venue || r.restaurant.restaurant_id === venue[1]?.toUpperCase())
+        .slice(0, 3)) {
+        const menu = await call('get_menu', {
+          restaurant_id: hit.restaurant.restaurant_id,
+          quantity,
+          basket_mode: 'append',
+        })
+        const dish = menu.dishes.find((d) => d.eligible && d.name.toLowerCase().includes(dishTerm))
+        if (dish)
+          candidates.push({
+            restaurant: menu.restaurant,
+            best_match: dish,
+            projected_total: cart.total + dish.price * quantity,
+            projected_eta_minutes: dish.eta_minutes,
+          })
+      }
+    }
+    const best = candidates
       .filter(
         (r) =>
           r.best_match.eligible &&
+          (!entity || r.restaurant.name.toLowerCase() === entity) &&
           (!venue || r.restaurant.restaurant_id === venue[1]?.toUpperCase()) &&
           (!cart.restaurant_id || r.restaurant.restaurant_id === cart.restaurant_id),
       )
@@ -484,6 +666,41 @@ export async function control(
       total: r.projected_total,
       eta: r.projected_eta_minutes,
     }))
+    if (!best.length && venue && matches.restaurants.length === 0) {
+      const menu = await call('get_menu', {
+        restaurant_id: venue[1]!.toUpperCase(),
+        quantity,
+        basket_mode: 'append',
+      })
+      const exact = menu.dishes.filter((d) => d.name.toLowerCase() === query)
+      if (exact.length && exact.every((d) => !d.eligible)) {
+        const reasons =
+          exact[0]?.reasons.filter((reason) => exact.every((d) => d.reasons.includes(reason))) ?? []
+        if (reasons.includes('DIET'))
+          return say(
+            'No eligible match found. This dish conflicts with your current diet. Try another dish.',
+          )
+        if (reasons.includes('ALLERGEN'))
+          return say(
+            'No eligible match found. This dish conflicts with a recorded exclusion. Try another dish.',
+          )
+      }
+    }
+    if (entity && best.length === 1 && best[0]) {
+      const menu = await call('get_menu', {
+        restaurant_id: best[0].restaurant.restaurant_id,
+        quantity,
+        basket_mode: 'append',
+      })
+      const options = menu.dishes.filter((x) => x.eligible)
+      metadata = options.map((d) => ({
+        name: menu.restaurant.name,
+        total: cart.total + d.price * quantity,
+        eta: d.eta_minutes,
+      }))
+      t.context.venues = options.slice(0, 3).map(() => menu.restaurant.restaurant_id)
+      return choices(options, quantity)
+    }
     if (command.edit && best.length === 1 && best[0]?.best_match.name.toLowerCase() === query) {
       const x = best[0]
       if (!x) return say('Which restaurant should I use?')

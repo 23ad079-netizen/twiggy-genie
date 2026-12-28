@@ -8,7 +8,10 @@ const verify = (file, expected, bytes = readFileSync(file)) =>
   assert.equal(hash(bytes), expected, file)
 const loadManifest = (file, expected) => {
   const raw = readFileSync(file)
-  verify(file, expected, raw)
+  // Historical LF manifests can be checked out as CRLF by Git for Windows.
+  if (hash(raw) !== expected && file.startsWith('reports/remediation-'))
+    verify(file, expected, Buffer.from(raw.toString().replaceAll('\r\n', '\n')))
+  else verify(file, expected, raw)
   const files = new Map()
   for (const row of raw.toString().trim().split(/\r?\n/)) {
     const match = /^([0-9a-f]{64})  ([a-zA-Z0-9./_-]+)$/.exec(row)
@@ -57,9 +60,19 @@ const changed = new Set([
 ])
 for (const [file, digest] of release) {
   if (!changed.has(file)) assert.equal(digest, prior.get(file), file)
-  verify(file, digest)
 }
-for (const [file, digest] of supporting) verify(file, digest)
+const candidate = loadManifest(
+  'reports/nl-remediation-release.sha256',
+  'd102985c2226b5541ddcb11d2789ca0ee83b57063e1154290bd57fe0d9c9ef21',
+)
+const nlTests = loadManifest(
+  'reports/nl-remediation-support.sha256',
+  'bc74fb0a7dd5a3c2502fd92c9645427451c19fa012200d117dff97e3e10fcc36',
+)
+assert.deepEqual([...candidate.keys()], [...release.keys()])
+assert.deepEqual([...nlTests.keys()].slice(0, supporting.size), [...supporting.keys()])
+for (const [file, digest] of [...candidate, ...nlTests]) verify(file, digest)
+console.log('NL inventories verified', candidate.size, nlTests.size)
 assert.equal(Object.keys(baseline).length, 80)
 let original = 0
 for (const [file, digest] of Object.entries(baseline)) {

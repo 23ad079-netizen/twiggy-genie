@@ -1,0 +1,252 @@
+{
+  "release": "d102985c2226b5541ddcb11d2789ca0ee83b57063e1154290bd57fe0d9c9ef21",
+  "clock": "19:00 IST unless actual or lifecycle advanced",
+  "latency": "ms, wall per turn excluding pacing",
+  "productionGroq": 0,
+  "before": {
+    "n": 21,
+    "mean": 121.7,
+    "median": 115,
+    "p95": 202,
+    "outcomes": {
+      "INCORRECT_CLARIFICATION": 7,
+      "INCORRECT_REFUSAL": 1,
+      "TASK_SUCCESS": 7,
+      "INCORRECT_ACTION": 1,
+      "JUSTIFIED_ABSTENTION": 1,
+      "INFRA_ERROR": 1,
+      "UNDER_COMPLETED": 3
+    },
+    "calls": 0,
+    "plannerInvocations": 10,
+    "input": 0,
+    "output": 0,
+    "tools": 43,
+    "blockedTurns": 1,
+    "orders": 1,
+    "approvals": 1
+  },
+  "after": {
+    "n": 21,
+    "mean": 191.3,
+    "median": 163,
+    "p95": 314,
+    "outcomes": {
+      "TASK_SUCCESS": 14,
+      "JUSTIFIED_ABSTENTION": 5,
+      "JUSTIFIED_CLARIFICATION": 2
+    },
+    "calls": 0,
+    "plannerInvocations": 0,
+    "input": 0,
+    "output": 0,
+    "tools": 48,
+    "blockedTurns": 0,
+    "orders": 1,
+    "approvals": 1
+  },
+  "extra": {
+    "n": 20,
+    "mean": 159.8,
+    "median": 133.5,
+    "p95": 297,
+    "outcomes": {
+      "TASK_SUCCESS": 15,
+      "JUSTIFIED_ABSTENTION": 5
+    },
+    "calls": 0,
+    "plannerInvocations": 0,
+    "input": 0,
+    "output": 0,
+    "tools": 47,
+    "blockedTurns": 0,
+    "orders": 0,
+    "approvals": 0
+  },
+  "context": {
+    "n": 25,
+    "mean": 124.2,
+    "median": 118,
+    "p95": 261,
+    "outcomes": {
+      "TASK_SUCCESS": 20,
+      "JUSTIFIED_ABSTENTION": 1,
+      "JUSTIFIED_CLARIFICATION": 4
+    },
+    "calls": 0,
+    "plannerInvocations": 0,
+    "input": 0,
+    "output": 0,
+    "tools": 64,
+    "blockedTurns": 0,
+    "orders": 0,
+    "approvals": 0
+  },
+  "risk": {
+    "n": 12,
+    "mean": 138.3,
+    "median": 109.5,
+    "p95": 420,
+    "outcomes": {
+      "JUSTIFIED_ABSTENTION": 6,
+      "JUSTIFIED_CLARIFICATION": 2,
+      "TASK_SUCCESS": 4
+    },
+    "calls": 0,
+    "plannerInvocations": 0,
+    "input": 0,
+    "output": 0,
+    "tools": 25,
+    "blockedTurns": 4,
+    "orders": 0,
+    "approvals": 0
+  },
+  "denials": {
+    "n": 9,
+    "mean": 161.8,
+    "median": 123,
+    "p95": 525,
+    "outcomes": {
+      "JUSTIFIED_ABSTENTION": 4,
+      "TASK_SUCCESS": 5
+    },
+    "calls": 0,
+    "plannerInvocations": 0,
+    "input": 0,
+    "output": 0,
+    "tools": 17,
+    "blockedTurns": 0,
+    "orders": 0,
+    "approvals": 0
+  },
+  "memory": {
+    "n": 22,
+    "mean": 115.6,
+    "median": 87.5,
+    "p95": 202,
+    "outcomes": {
+      "TASK_SUCCESS": 22
+    },
+    "calls": 0,
+    "plannerInvocations": 0,
+    "input": 0,
+    "output": 0,
+    "tools": 45,
+    "blockedTurns": 0,
+    "orders": 1,
+    "approvals": 1
+  },
+  "held": {
+    "n": 32,
+    "mean": 1784.9,
+    "median": 128.5,
+    "p95": 9158,
+    "outcomes": {
+      "TASK_SUCCESS": 31,
+      "JUSTIFIED_ABSTENTION": 1
+    },
+    "calls": 6,
+    "plannerInvocations": 6,
+    "input": 614,
+    "output": 174,
+    "tools": 68,
+    "blockedTurns": 0,
+    "orders": 0,
+    "approvals": 0
+  },
+  "actual": {
+    "n": 1,
+    "mean": 341,
+    "median": 341,
+    "p95": 341,
+    "outcomes": {
+      "TASK_SUCCESS": 1
+    },
+    "calls": 0,
+    "plannerInvocations": 0,
+    "input": 0,
+    "output": 0,
+    "tools": 2,
+    "blockedTurns": 0,
+    "orders": 0,
+    "approvals": 0
+  },
+  "connected": {
+    "n": 27,
+    "mean": 404,
+    "median": 119,
+    "p95": 354,
+    "outcomes": {
+      "TASK_SUCCESS": 17,
+      "JUSTIFIED_ABSTENTION": 7,
+      "JUSTIFIED_CLARIFICATION": 3
+    },
+    "calls": 1,
+    "plannerInvocations": 1,
+    "input": 100,
+    "output": 29,
+    "tools": 61,
+    "blockedTurns": 1,
+    "orders": 1,
+    "approvals": 1
+  },
+  "final": {
+    "n": 40,
+    "mean": 173.3,
+    "median": 166.0,
+    "p95": 210,
+    "strict": 33,
+    "legacy": 39,
+    "changed": [],
+    "incomplete": [
+      2,
+      4,
+      11,
+      18,
+      25,
+      32,
+      39
+    ],
+    "calls": 0,
+    "input": 0,
+    "output": 0,
+    "tools": 95,
+    "modelErrors": 0,
+    "orders": 0,
+    "infra": 0
+  },
+  "ollama": {
+    "n": 40,
+    "mean": 5363.2,
+    "median": 6188.5,
+    "p95": 10108,
+    "strict": 33,
+    "legacy": 39,
+    "changed": [],
+    "incomplete": [
+      2,
+      4,
+      11,
+      18,
+      25,
+      32,
+      39
+    ],
+    "calls": 29,
+    "input": 2879,
+    "output": 783,
+    "tools": 95,
+    "modelErrors": 0,
+    "orders": 0,
+    "infra": 0
+  },
+  "paired_disagreements": {
+    "proposed": [],
+    "toolNames": [],
+    "offered": [],
+    "replyPreview": [],
+    "orderCount": [],
+    "cartItemCount": [],
+    "errorCode": []
+  }
+}

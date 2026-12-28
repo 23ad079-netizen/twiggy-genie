@@ -1,0 +1,3 @@
+# Local plan
+
+Keep owned turn claiming, revision checks, MCP transport and authoritative Commerce unchanged. Normalize only recognized request frames, preserving hard constraints before action dispatch. Route explicit actions deterministically and validate flexible proposals against literal entities. Bind short references to current snapshots. Verify menu eligibility before swap and compare confirmed cart lines for responses. Use local controlled fixtures, independent catalogue checks, actual Ollama with existing pacing, production Chrome and regression gates. Version new outputs and preserve historical manifests. No publication.

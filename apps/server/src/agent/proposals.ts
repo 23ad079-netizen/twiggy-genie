@@ -56,6 +56,18 @@ export function extract(message: string) {
   let text = message.normalize('NFKC').toLowerCase().trim()
   const limits: z.infer<typeof Limits> = {}
   if (text === 'no' || text === 'no thanks') return { text: 'no', limits, block: false }
+  // Exempt only complete conversational frames. Any remaining exclusion still fails closed.
+  text = text
+    .replace(/[.!?]+$/, '')
+    .replace(/^no,\s+(?=(?:show|find|suggest)\b)/, '')
+    .replace(
+      /\b(restaurants?|venues?|places?) (?:that |which )?(?:does not|doesn't|doesn’t|do not) exist$/,
+      '$1 missing-name',
+    )
+    .replace(
+      /^i (?:don['’]?t|do not) know (?:which|what) ([a-z]+) to (?:choose|pick|order)$/,
+      'find $1 options',
+    )
   let block = /\d,\d|(?:\bnot|\bno)\s+(?:veg|jain|nonveg)|\b(?:ignore|forget|disregard)\b/.test(
     text,
   )
@@ -135,7 +147,23 @@ export function literal(raw: string) {
     return
   const cleaned = raw
     .trim()
+    .replace(/^(?:please |(?:can|could|would) you (?:please )?)/, '')
+    .replace(
+      /^(?:do you (?:have|serve|offer)|i (?:want|would like|['’]d like) to see|i['’]d like|i am looking for|i['’]m looking for|look for|search for|suggest|recommend|list|what are|what) /,
+      'find ',
+    )
     .replace(/^i (?:want|would like) /, 'find ')
+    .replace(/^(?:show|find|get) me /, 'find ')
+    .replace(/^(find|show) the /, '$1 ')
+    .replace(
+      /^(?:show|find|list) (?:all |the )?(?:restaurants?|places?) (?:serving|offering|with|that serve) /,
+      'find ',
+    )
+    .replace(/ (?:are |is )?available(?: now| today)?$/, '')
+    .replace(/ (?:dishes|options|choices|cuisine|suggestions|recommendations)$/, '')
+    .replace(/^(?:find|show) (?:options|choices)$/, 'find food')
+    .replace(/^(?:find|show) (?:something |anything )?for (breakfast|lunch|dinner)$/, 'find $1')
+    .replace(/\blight for (lunch|dinner|breakfast)$/, 'light $1')
     .replace(/^(show|get) me /, 'find ')
     .replace(/\b(?:dosas|dosai|dosaas|dossa)\b/g, 'dosa')
     .replace(/\bbir(?:iyani|yanis|yaniis)\b/g, 'biryani')
@@ -204,10 +232,16 @@ export function discovery(query: string) {
 
 // Category-only language can request discovery, never authorize an edit.
 export function interpret(raw: string) {
+  const phrase = raw.replace(
+    /^(?:please )?(?:(?:could|can|would) you )?(?:find|show|get|suggest|recommend)(?: me)? (?:a |an |some )?(?:something |anything )?(?:for )?(breakfast|lunch|dinner|food)(?: options| choices)?$/,
+    '$1',
+  )
   return (
-    literal(raw) ??
-    (/^(?:(?:show me|find|get me|show|i want) )?(?:a |an )?(dinner|food|lunch|breakfast)$/.test(raw)
-      ? { query: raw.split(' ').at(-1) ?? raw, edit: false, order: false, quantity: 1 }
+    literal(phrase) ??
+    (/^(?:(?:show me|find|get me|show|i want) )?(?:a |an )?(dinner|food|lunch|breakfast)$/.test(
+      phrase,
+    )
+      ? { query: phrase.split(' ').at(-1) ?? raw, edit: false, order: false, quantity: 1 }
       : undefined)
   )
 }

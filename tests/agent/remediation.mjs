@@ -6,7 +6,7 @@ export async function journeys({ create, origin, sql, purchases, advance, provid
   const save = (name, data) => {
     records.push({ name, ...data })
     writeFileSync(
-      'reports/city-v2-journeys.jsonl',
+      'reports/nl-journeys.jsonl',
       records.map((x) => JSON.stringify(x)).join('\n') + '\n',
     )
   }
@@ -135,10 +135,10 @@ export async function journeys({ create, origin, sql, purchases, advance, provid
   assert(!(await d.run('replace it with unicorn')).choices)
   assert.equal((await d.run('remove the last item')).cart_changed.cart.total, 0)
   provider('429')
-  assert.equal((await d.run('find dosa')).error.code, 'MODEL_LIMIT')
+  assert.equal((await d.run('suggest dosa')).error.code, 'MODEL_LIMIT')
   provider('normal')
   await new Promise((r) => setTimeout(r, 200))
-  assert((await d.run('find dosa')).choices)
+  assert((await d.run('suggest dosa')).choices)
   const f = await user('exact budget')
   await f.profile({ city: 'Mumbai', budget: 2500, lat: 19.076, lng: 72.8777 })
   await f.run('find 5 thali from R080')
