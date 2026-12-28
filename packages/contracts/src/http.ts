@@ -66,12 +66,20 @@ export const ChatEvent = z.discriminatedUnion('type', [
           spice_level: Spice,
           eta_minutes: Count,
           restaurant_id: RestaurantId.nullable(),
+          restaurant_name: Text.optional(),
+          projected_total: z.number().optional(),
+          veg_type: Text.optional(),
         }),
       )
       .min(1)
       .max(3),
   }),
-  z.strictObject({ ...turn, type: z.literal('quote'), quote: DisplayQuote }),
+  z.strictObject({
+    ...turn,
+    type: z.literal('quote'),
+    issued_at: z.string().datetime().optional(),
+    quote: DisplayQuote,
+  }),
   z.strictObject({ ...turn, type: z.literal('receipt'), order: Tracking }),
   z.strictObject({
     ...turn,

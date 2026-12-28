@@ -1,0 +1,268 @@
+[
+  {
+    "suite": "typecheck",
+    "exit": 0,
+    "evidence": []
+  },
+  {
+    "suite": "lint",
+    "exit": 0,
+    "evidence": [
+      "Found 10 warnings.",
+      "Source boundaries and rejection controls passed"
+    ]
+  },
+  {
+    "suite": "build",
+    "exit": 0,
+    "evidence": [
+      "Bundle scan passed 4 files"
+    ]
+  },
+  {
+    "suite": "test",
+    "exit": 1,
+    "evidence": [
+      "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯",
+      " Test Files  1 failed | 10 passed (11)",
+      "      Tests  1 failed | 112 passed (113)",
+      "   Duration  3.10s (import 67%, transform 22%, tests 10%, worker 1%)"
+    ]
+  },
+  {
+    "suite": "test:web",
+    "exit": 0,
+    "evidence": [
+      "ℹ tests 3"
+    ]
+  },
+  {
+    "suite": "test:turns",
+    "exit": 0,
+    "evidence": [
+      "ℹ tests 4"
+    ]
+  },
+  {
+    "suite": "test:providers",
+    "exit": 0,
+    "evidence": [
+      "ℹ tests 3"
+    ]
+  },
+  {
+    "suite": "test:browser",
+    "exit": 0,
+    "evidence": [
+      "PASS PostgreSQL 18.4 nine runtime privilege denials",
+      "browser welcome",
+      "browser signup",
+      "browser profile",
+      "browser keyboard",
+      "browser keyboard-tab",
+      "browser clarified",
+      "browser safe-text-and-activity",
+      "browser quantity",
+      "browser swap",
+      "browser review",
+      "browser second-tab",
+      "browser approve",
+      "browser placed",
+      "browser cancelled",
+      "browser mobile",
+      "browser mobile-review",
+      "browser cut",
+      "browser recovered",
+      "browser tracking-mobile",
+      "browser delivered-clock",
+      "browser recall",
+      "browser usual-preview",
+      "browser usual-placed",
+      "browser isolated",
+      "browser passed",
+      "local reconciliation { orders: 3, cancelled: 1, approvals: 4, active: 0 } nested HTTP 131",
+      "verified delivered and opt-in [ { consent: 1, count: 1 } ]"
+    ]
+  },
+  {
+    "suite": "test:agent",
+    "exit": 0,
+    "evidence": [
+      "PASS nested order, reload, displayed consent scripted 575 ms",
+      "PASS shared concurrent reservation, cooldown, takeover and stale fence",
+      "PASS high value and replay 92",
+      "PASS local post-commit cut and turn recovery, no duplicate, no transaction during stream wait",
+      "PASS recovery nested requests 113"
+    ]
+  },
+  {
+    "suite": "test:auth",
+    "exit": 0,
+    "evidence": [
+      "PASS 1 minimal live and seed-aware readiness",
+      "PASS 2 unsafe environment, signup validation and cross-origin rejection",
+      "PASS 3 normalized signup, Argon2id, session digest, duplicate and password denial",
+      "PASS 4 rotation, audience, CSRF, forged ownership, cross-origin and invalid edits",
+      "PASS 5 four diets, aliases, unknown retention, address, stale revision, quote invalidation and isolation",
+      "PASS 6 one concurrent winner and explicit owned session end preserving profile",
+      "PASS 7 coordinate update and forged grant scope or missing logout CSRF denied",
+      "PASS 8 scoped grants, logout and independent process revocation",
+      "PASS 9 expired WEB parent invalidates otherwise valid child",
+      "PASS 10 parent-only revocation blocks an unrevoked child",
+      "PASS 11 production cookie policy examined locally",
+      "PASS 12 persistent login limiter across processes",
+      "PASS 13 only status and generated request ID logged",
+      "auth passed 13"
+    ]
+  },
+  {
+    "suite": "test:token",
+    "exit": 0,
+    "evidence": [
+      "PASS 1 minimal live and seed-aware readiness",
+      "PASS 2 token-only 200 and persisted veg",
+      "PASS 3 token-only 200 and persisted jain",
+      "PASS 4 token-only 200 and persisted eggetarian",
+      "PASS 5 token-only 200 and persisted nonveg",
+      "PASS 6 concurrent identical mint isolation and WEB rejection",
+      "PASS 7 unknown restrictions retained and unserved city has no invented pin",
+      "PASS 8 invalid profiles, forged fields, malformed and oversized JSON",
+      "PASS 9 missing malformed and unknown bearer",
+      "PASS 10 grant insert fault rolls back user, profile and grant",
+      "PASS 11 Phase 1 synthetic HTTP transport with real MCP identity",
+      "PASS 12 expired revoked and disabled evaluator rejection",
+      "PASS 13 persistent evaluator abuse ceiling",
+      "PASS 14 only status and generated request ID logged",
+      "token passed 14"
+    ]
+  },
+  {
+    "suite": "test:catalogue",
+    "exit": 0,
+    "evidence": [
+      " Test Files  1 passed (1)",
+      "      Tests  27 passed (27)",
+      "   Duration  1.87s (import 63%, transform 26%, tests 10%, worker 1%)",
+      "PASS 1 WEB authentication, rejected bearer-only REST, 404, invalid filters, ownership and totals",
+      "PASS 2 real R001/D0001, restaurant rating, name, normalized cuisine and literal SQL-like input",
+      "PASS 3 eight hostile descriptions, nonlocal inspection and synthetic labels cannot alter decisions",
+      "PASS 4 independent intent 1 oracle matches all four persisted evaluator candidates and grouped rank",
+      "PASS 5 unserved locations and unresolved profile restrictions fail closed",
+      "PASS 6 effective closure and stock loss",
+      "PASS 7 persisted basket append and new, caps, mixed restaurants, no mutation or quote invalidation",
+      "PASS 8 live database clock and actual search plan",
+      "Catalogue integration groups passed 8"
+    ]
+  },
+  {
+    "suite": "test:cart",
+    "exit": 0,
+    "evidence": [
+      "PASS 1 empty read, unauthorized access, missing CSRF and forged fields",
+      "PASS 2 two portions, live search, menu, cart and persisted observed price agree",
+      "PASS 3 swap inheritance, set 99, merged overflow, safe explicit replacement, stale removal and unavailable removal",
+      "PASS 4 concurrent equivalent key, lost response replay, changed payload and cross-user isolation",
+      "PASS 5 two tabs with same version and simultaneous unkeyed cart creation",
+      "PASS 6 receipt completion fault rolls B back, preserves A and resumes once",
+      "PASS 7 crash after A, recovery in independent server process, inactive target refusal and completed replay",
+      "PASS 8 intervening policy revision fences pending mutation",
+      "PASS 9 business rejection remains final after availability changes",
+      "PASS 10 internal GENIE access, wrong audience, expired parent and revoked session",
+      "PASS 11 HTTP logging restricted to generated request IDs and status",
+      "cart groups passed 11"
+    ]
+  },
+  {
+    "suite": "test:policy",
+    "exit": 0,
+    "evidence": [
+      " Test Files  1 passed (1)",
+      "      Tests  10 passed (10)",
+      "   Duration  816ms (import 58%, transform 36%, tests 4%, worker 1%)",
+      "PASS 1 policy-only creation and independent allergen commit on invalid swap",
+      "PASS 2 stale and invalid edits retain limits, invalid envelope writes nothing, restorative swap and unsafe replacement",
+      "PASS 3 unknown exclusion, explicit block, invalid resolution, strict union, removal without resetting limits",
+      "PASS 4 new diet blocks old line, restorative swap and four authenticated diets",
+      "PASS 5 closure, stock loss, live price discrepancy, set acknowledgement and closed-line removal",
+      "PASS 6 inclusive cap, under by one paisa, whole basket maximum prep and ETA boundary",
+      "PASS 7 unsupported location cannot use zero ETA and overflow rolls back",
+      "PASS 8 HTTP logging restricted to generated request IDs and status",
+      "policy groups passed 8"
+    ]
+  },
+  {
+    "suite": "test:checkout",
+    "exit": 0,
+    "evidence": [
+      "PASS 1 preview, version, ownership, authentication, CSRF, forged totals, missing and invented secret, ordinary atomic purchase",
+      "PASS 2 used, conflicting and foreign replay rejected, lost response recovered via body key",
+      "PASS 3 immutable approved amounts, destination and item content after profile and catalogue edits",
+      "PASS 4 supersession, explicit refusal, void, exclusive expiry, edited cart and profile",
+      "PASS 5 observed price mismatch, restoration before or after denial, closure and stock",
+      "PASS 6 database guard plus tampered snapshot and fabricated EXTRA parent rejected",
+      "PASS 7 failed swap commits new exclusion, concrete blocker despite false flag, unresolved policy",
+      "PASS 8 synthetic threshold paise 199999",
+      "PASS 9 synthetic threshold paise 200000",
+      "PASS 10 synthetic threshold paise 200001",
+      "PASS 11 real D0001 x6, explicit EXTRA required, shared expiry, budget beats second approval and fresh success",
+      "PASS 12 concurrent same-key recovery",
+      "PASS 13 distinct keys race one consumption",
+      "PASS 14 placement vs versioned edit",
+      "PASS 15 placement vs profile cap",
+      "PASS 16 full rollback at approval_events",
+      "PASS 17 full rollback at order_items",
+      "PASS 18 full rollback at order_status_history",
+      "PASS 19 full rollback at requests",
+      "PASS 20 retry after rollback creates exactly one purchase",
+      "PASS 21 HOST service attestation without undocumented field",
+      "PASS 22 independent Genie recovery valid",
+      "PASS 23 independent Genie recovery tampered",
+      "PASS 24 independent Genie recovery missing",
+      "PASS 25 independent Genie recovery rotated",
+      "PASS 26 independent Genie recovery expired",
+      "PASS 27 exact evaluator grant, centroid quote, ordinary host semantics",
+      "PASS 28 missing location prevents preview",
+      "PASS 29 real database clock, synthetic open window, 300 second TTL and live conditional consumption",
+      "checkout 29 groups passed"
+    ]
+  },
+  {
+    "suite": "test:lifecycle",
+    "exit": 0,
+    "evidence": [
+      "PASS 1 all exact deadlines, preceding milliseconds, terminal stability and next_due_at",
+      "PASS 2 foreign tracking, cancellation and stream return 404",
+      "PASS 3 independent Express invocation and pool after 151s catch up once",
+      "PASS 4 independent concurrent overdue reconciliation",
+      "PASS 5 PLACED cancellation is idempotent and terminal",
+      "PASS 6 ACCEPTED cancellation at 44.999 and stale PLACED denial with committed history at 45",
+      "PASS 7 two pools cancel against preparation",
+      "PASS 8 terminal SSE sequence replay and invalid cursor recovery",
+      "PASS 9 live stream holds no PostgreSQL lease while waiting, client abort",
+      "lifecycle 9 groups passed"
+    ]
+  },
+  {
+    "suite": "test:transport",
+    "exit": 0,
+    "evidence": []
+  },
+  {
+    "suite": "test:mcp",
+    "exit": 0,
+    "evidence": [
+      "PASS local route order, Node entry import, HTTPS and isolated TLS endpoint configuration",
+      "PASS local routing model, old query denial, method, SPA and production asset",
+      "PASS two independent evaluator identities, exact eight schemas and annotations [ '200/2026-07-28/application/json' ] [",
+      "PASS legacy 2025-11-25 initialize, 202, list, SSE view",
+      "PASS 15 local rehearsal tasks",
+      "PASS HTTP auth, origin, spoofed metadata, verbs, malformed RPC, strict quantities and forged fields",
+      "PASS routed WEB filters, nested menu and invalid parameters",
+      "PASS expired parent, revocation, expiration, disabled user, SDK and independent HTTP denial before dispatch",
+      "PASS eggetarian, explicit exclusion, unresolved allergy, failed swap and six edit variants",
+      "PASS eight original descriptions neutralized without ranking drift or writes, synthetic labels suppressed",
+      "PASS simulated missing allergen metadata fails closed through MCP",
+      "PASS zero outbound fetch attempts from production server and SDK harness"
+    ]
+  }
+]

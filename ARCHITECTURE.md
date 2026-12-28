@@ -1,5 +1,10 @@
 # Twiggy Genie — Architecture
 
+## Local audit candidate · 28 December 2026
+
+Conversation context carries a previous delivered order reference or bounded choice IDs, plus profile revision, cart identity, cart version and policy revision. The authenticated controller re-reads consent and delivered history, groups quantities for current MCP menu checks and totals paise before offering an edit. A single line goes through add_to_cart. Multiple lines require explicit individual edits because no atomic multi-line tool exists. Browser choice metadata and quote sample time are optional chat fields. MCP and evaluator token contracts are unchanged. The display uses elapsed monotonic time and a capped countdown. Commerce enforces expiry.
+
+
 Implemented architecture for the India AI Open Round 2 submission. One TypeScript npm workspace deployed to a single Vercel Hobby project (`sin1`) serving static Vite assets, Express 5 REST APIs, NDJSON Genie chat stream, and Streamable HTTP `/mcp`, backed by Neon Free PostgreSQL 18.
 
 ## 1. System Architecture Diagram

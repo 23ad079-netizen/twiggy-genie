@@ -13,6 +13,7 @@ export async function exercise(action, db) {
   const live = action === 'agent-live'
   await migrate(db)
   await seed(db)
+  let elapsed = 0
   let cut = false
   let calls = 0,
     mode = 'normal',
@@ -60,7 +61,7 @@ export async function exercise(action, db) {
       db,
       env,
       () => {},
-      () => new Date('2026-06-02T19:00:00+05:30'),
+      () => new Date(Date.parse('2026-06-02T19:00:00+05:30') + elapsed),
       live ? undefined : plan,
     )
   apps.push(make(), make())
@@ -201,6 +202,19 @@ export async function exercise(action, db) {
       const foreign = await create()
       await foreign.run('yes', undefined, { conversation_id: placed.body.conversation_id }, 404)
       console.log('PASS high value and replay', nested)
+      if (!live)
+        await (await import('./remediation.mjs')).journeys({
+          create,
+          origin,
+          sql,
+          purchases,
+          advance: (ms) => {
+            elapsed += ms
+          },
+          provider: (s) => {
+            mode = s
+          },
+        })
       return
     }
     {

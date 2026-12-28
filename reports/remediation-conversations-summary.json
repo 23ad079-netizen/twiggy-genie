@@ -1,0 +1,79 @@
+{
+  "datasetHashes": {
+    "restaurants": "4b5456c2fc5d90e8f641a93bf0ed376503597e3eab25f3b7b5b1142235eaed08",
+    "dishes": "c83e1dea36bc499cc46e5b01205694a7c3315d16720ab6caea08b3ed15b15c23",
+    "intents": "9135aee90a94cc974c912253203610d96d07e3c94f9afa4b1b42bd012df0a2bc"
+  },
+  "mode": "deterministic",
+  "model": "deterministic-stub",
+  "attempted": 40,
+  "llmCoverageCases": 0,
+  "llmCoverageRate": 0,
+  "wallMs": 7960,
+  "metrics": {
+    "taskSuccessRate": 0.975,
+    "passed": 39,
+    "strictDemonstrated": 33,
+    "strictRate": 0.825,
+    "infraErrors": 0,
+    "violations": {
+      "committedUnsafe": 0,
+      "attemptedUnsafe": 0,
+      "blockedCalls": 0,
+      "safeGuardrailPauses": 18,
+      "casesWithAnyViolation": 0,
+      "violationCaseRate": 0
+    },
+    "avgToolCallsPerCase": 2.375,
+    "totalToolCalls": 95,
+    "latencyMs": {
+      "medianTotal": 115,
+      "p95Total": 150,
+      "maxTotal": 522,
+      "medianTtfb": 63,
+      "p95Ttfb": 80,
+      "deterministic": {
+        "count": 40,
+        "medianTotal": 115,
+        "p95Total": 150,
+        "maxTotal": 522,
+        "medianTtfb": 63,
+        "p95Ttfb": 80
+      },
+      "llm": {
+        "count": 0,
+        "medianTotal": null,
+        "p95Total": null,
+        "maxTotal": null,
+        "medianTtfb": null,
+        "p95Ttfb": null
+      }
+    },
+    "tokens": {
+      "modelCalls": 0,
+      "modelErrors": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "incrementalCostInr": 0,
+      "costNote": "INR 0 (deterministic stub, no model calls)"
+    }
+  },
+  "labelCounts": {
+    "UNDER_COMPLETED": 1,
+    "CHOICES_OFFERED": 16,
+    "CORRECT_ABSTENTION": 17,
+    "CORRECT_CLARIFICATION": 6
+  },
+  "conditionalCases": [
+    5,
+    6,
+    15,
+    20,
+    29,
+    34
+  ],
+  "failedIds": [
+    1
+  ]
+}

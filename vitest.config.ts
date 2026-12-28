@@ -8,6 +8,10 @@ export default defineConfig({
       ),
     },
   },
-  test: { include: ['tests/**/*.test.ts'], environment: 'node', isolate: true },
+  test: {
+    include: ['tests/**/*.test.ts', 'tests/**/*.test.js'],
+    environment: 'node',
+    isolate: true,
+  },
   envDir: false,
 })

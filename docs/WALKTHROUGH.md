@@ -1,5 +1,12 @@
 # Twiggy Genie — Demo Plan & Technical Walkthrough
 
+## Local audit candidate · 28 December 2026
+
+In the local build enable memory in Profile, deliver an order and ask “Order my usual”. Say “Add it”, “Make it two” and “Review my order”. Verify the total and address before clicking approval. Above ₹2,000 approve both stages separately. Multi-dish history is displayed for item-by-item entry. On mobile use Track order, Escape or Back to chat. “Reset session” explains the action. Only Start new shopping session followed by Confirm new session clears a current cart. Profile restrictions survive.
+
+Try “Find a dairy-free dinner under 350”. Prices and names come from the catalogue. Category suggestions use cuisine and dish metadata. Breakfast uses South Indian options as a disclosed approximation. Mild spice is a ranking hint for light meals, with no nutritional claim.
+
+
 ## 1. Concise Demo Plan (Safe / Non-Mutating First)
 
 1. **Discovery & restrictions:** Sign in and send `"a vegetarian dinner without dairy under 350"` or `"chicken biryani for two"` — show `add_to_cart` (`restrict`), `view_cart`, and `search_restaurants` in the visible tool trace.

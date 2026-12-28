@@ -100,12 +100,9 @@ export function extract(message: string) {
       limits.allergens = [...(limits.allergens ?? []), ...list.split(/\s+(?:or|and)\s+/)]
     },
   )
-  eat(
-    /\b(tree nuts?|peanuts?|eggs?|soy|gluten|dairy|milk|shellfish)[- ]free\b/g,
-    (_, tag) => {
-      limits.allergens = [...(limits.allergens ?? []), tag]
-    },
-  )
+  eat(/\b(tree nuts?|peanuts?|eggs?|soy|gluten|dairy|milk|shellfish)[- ]free\b/g, (_, tag) => {
+    limits.allergens = [...(limits.allergens ?? []), tag]
+  })
   eat(/\b(?:that\s+)?(?:arrives?|delivered?)\s+in\s+(\d+)\s*(?:minutes?|mins?)\b/g, (_, n) => {
     if (!Number.isInteger(+n) || +n <= 0 || +n > 2147483647) throw Error()
     limits.max_eta_minutes = Math.min(limits.max_eta_minutes ?? Infinity, +n)
@@ -136,7 +133,16 @@ export function literal(raw: string) {
     /[A-Za-z]{32}/.test(raw)
   )
     return
-  const cleaned = raw.trim().replace(/^(?:please\s+)/i, '').replace(/\s+please$/i, '')
+  const cleaned = raw
+    .trim()
+    .replace(/^i (?:want|would like) /, 'find ')
+    .replace(/^(show|get) me /, 'find ')
+    .replace(/\b(?:dosas|dosai|dosaas|dossa)\b/g, 'dosa')
+    .replace(/\bbir(?:iyani|yanis|yaniis)\b/g, 'biryani')
+    .replace(/\bidlis\b/g, 'idli')
+    .replace(/\b(?:pizzas|piza)\b/g, 'pizza')
+    .replace(/^(?:please\s+)/i, '')
+    .replace(/\s+please$/i, '')
   const withVerb =
     /^(order|add|find|show|search for|get|buy)\s+(?:(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+)?(?:(?:a|an|some|me a|me an|me some)\s+)?([a-z][a-z -]{1,79}?)(?:\s+for\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten))?(?:\s+for\s+the\s+office)?$/i.exec(
       cleaned,
@@ -153,7 +159,7 @@ export function literal(raw: string) {
   const rawQuery = (withVerb ? (withVerb[3] ?? '') : (bare?.[2] ?? '')).trim()
   if (
     !rawQuery ||
-    /^(?:it|that|this|make it|make it \w+|yes|no|stop|cancel|track|help|something|anything|something nice|food|lunch|dinner|breakfast)$/i.test(
+    /^(?:it|that|this|make it|make it \w+|yes|no|stop|cancel|track|help|something|anything|something nice|dinner|lunch|food|breakfast)$/i.test(
       rawQuery,
     )
   )
@@ -166,4 +172,42 @@ export function literal(raw: string) {
     order: ['order', 'buy'].includes(verb),
     edit: ['order', 'buy', 'add'].includes(verb),
   }
+}
+
+export function discovery(query: string) {
+  const q = query
+    .replace(/^(?:something |anything |any )/, '')
+    .replace(/ (?:food|available now)$/, '')
+    .trim()
+  const cheap = /\bcheap(?:er)?\b/.test(q)
+  const core = q.replace(/\bcheap(?:er)?(?: for)?\s*/, '').trim()
+  const cuisine = (
+    {
+      'south indian': 'South Indian',
+      'north indian': 'North Indian',
+      chinese: 'Chinese',
+      'street food': 'Street Food',
+      street: 'Street Food',
+      dessert: 'Desserts',
+      desserts: 'Desserts',
+      healthy: 'Healthy',
+      seafood: 'Seafood',
+      breakfast: 'South Indian',
+    } as Record<string, string>
+  )[core]
+  if (typeof cuisine === 'string') return { cuisine, cheap }
+  if (/^(?:light )?(?:lunch|dinner|meals?|food|dish|light)$/.test(core))
+    return { cheap, light: core.startsWith('light') }
+  if (core === 'spicy') return { cheap, limits: { min_spice: 4 } }
+  return { query: core || query, cheap }
+}
+
+// Category-only language can request discovery, never authorize an edit.
+export function interpret(raw: string) {
+  return (
+    literal(raw) ??
+    (/^(?:(?:show me|find|get me|show|i want) )?(?:a |an )?(dinner|food|lunch|breakfast)$/.test(raw)
+      ? { query: raw.split(' ').at(-1) ?? raw, edit: false, order: false, quantity: 1 }
+      : undefined)
+  )
 }

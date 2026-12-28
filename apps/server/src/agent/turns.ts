@@ -11,6 +11,10 @@ type Input = z.infer<typeof Chat>
 export type Context = {
   session: string
   order?: string
+  usual?: string
+  policy?: number
+  selectedCart?: string | null
+  selectedProfile?: number
   choices?: string[]
   venues?: string[]
   swap?: string
@@ -19,6 +23,7 @@ export type Context = {
 }
 export type Turn = {
   user: string
+  profileRevision: number
   conversation: string
   turn: number
   id: string
@@ -96,10 +101,10 @@ export async function claim(
         [conversation, user, { session: web.id }],
       )
     const row = (
-      await c.query('SELECT * FROM conversations WHERE id=$1 AND user_id=$2 FOR UPDATE', [
-        conversation,
-        user,
-      ])
+      await c.query(
+        'SELECT v.*, (SELECT revision FROM profiles WHERE user_id=$2) AS profile_rev FROM conversations v WHERE v.id=$1 AND v.user_id=$2 FOR UPDATE OF v',
+        [conversation, user],
+      )
     ).rows[0]
     if (!row) throw new Problem(404, 'UNKNOWN_CONVERSATION')
     const context = row.redacted_context as Context
@@ -158,6 +163,7 @@ export async function claim(
         token,
         key,
         context,
+        profileRevision: Number(row.profile_rev),
         focus: row.focus_dish as string | null,
         version: row.last_cart_version === null ? null : Number(row.last_cart_version),
         pending,

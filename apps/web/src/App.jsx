@@ -33,7 +33,11 @@ async function api(path, body, method = body ? 'POST' : 'GET', signal) {
 }
 const reason = (e) =>
   ({
-    MODEL_LIMIT: 'Genie has reached the model limit. You can still manage your cart.',
+    EMPTY_CART: 'Your cart is empty. Choose a dish before reviewing your order.',
+    BUDGET:
+      'This change exceeds your budget. Check your cart cap and reduce the quantity or choose a cheaper dish.',
+    MODEL_LIMIT:
+      'Search is rate limited. Wait a minute before trying again. Cart and tracking still work.',
     MODEL_DISABLED: 'Search is unavailable. Cart and tracking still work.',
     INVALID_INPUT: 'Check your details and try again.',
     INVALID_CREDENTIALS: 'Please check your credentials.',
@@ -129,13 +133,21 @@ function Track({ id, busy, run }) {
     </section>
   )
 }
+const quoteTime = (q) =>
+  q?.sample ? q.sample.server + Math.max(0, performance.now() - q.sample.local) : Date.now()
 function Basket({ cart, name, send, busy, profile, quote, clear, onReset }) {
-  const [now, set] = useState(Date.now())
+  const [, set] = useState(0)
+  const now = quoteTime(quote)
   const [confirmReset, setConfirmReset] = useState(false)
   useEffect(() => {
     if (quote) {
       const t = setInterval(() => set(Date.now()), 1000)
-      return () => clearInterval(t)
+      const update = () => set(Date.now())
+      document.addEventListener('visibilitychange', update)
+      return () => {
+        clearInterval(t)
+        document.removeEventListener('visibilitychange', update)
+      }
     }
   }, [quote])
   const view = quote?.cart ?? cart
@@ -187,7 +199,7 @@ function Basket({ cart, name, send, busy, profile, quote, clear, onReset }) {
                 disabled={busy}
                 onClick={() => send('swap ' + d.dish_id + ' for something less spicy', true)}
               >
-                Swap
+                Swap for less spice
               </button>
               <button
                 type="button"
@@ -203,6 +215,12 @@ function Basket({ cart, name, send, busy, profile, quote, clear, onReset }) {
       {cart.limits.allergens?.length > 0 && <p>Avoid {cart.limits.allergens.join(', ')}</p>}
       {cart.limits.max_eta_minutes && <p>Within {cart.limits.max_eta_minutes} minutes</p>}
       {cart.limits.diet && <p>Diet · {cart.limits.diet}</p>}
+      {cart.blockers.includes('BUDGET') && (
+        <p role="alert">
+          Your {money(cart.total)} cart exceeds the {money(cart.limits.max_total)} limit. Reduce
+          quantity or remove an item.
+        </p>
+      )}
       {cart.policy_blocked && (
         <p role="alert">
           {cart.blockers.includes('UNRESOLVED_ALLERGEN')
@@ -219,9 +237,9 @@ function Basket({ cart, name, send, busy, profile, quote, clear, onReset }) {
           ) : (
             <fieldset aria-label="Confirm new shopping session">
               <p>
-                End this shopping session? Current cart items, temporary session limits, and
-                pending checkout approvals will be cleared. Your profile diet, allergies, and
-                default budget will remain unchanged.
+                End this shopping session? Current cart items, temporary session limits, and pending
+                checkout approvals will be cleared. Your profile diet, allergies, and default budget
+                will remain unchanged.
               </p>
               <button
                 type="button"
@@ -267,7 +285,8 @@ function Basket({ cart, name, send, busy, profile, quote, clear, onReset }) {
               </p>
               <p>
                 Valid until {time(quote.expires_at)} ·{' '}
-                {Math.max(0, Math.ceil((Date.parse(quote.expires_at) - now) / 1000))}s
+                {Math.min(300, Math.max(0, Math.ceil((Date.parse(quote.expires_at) - now) / 1000)))}
+                s
               </p>
               {quote.requires_extra && <p>Two separate approvals required above ₹2,000.</p>}
               <button
@@ -275,7 +294,8 @@ function Basket({ cart, name, send, busy, profile, quote, clear, onReset }) {
                 className="primary"
                 disabled={!enabled}
                 onClick={() => {
-                  if (current(quote, cart, Date.now())) send('confirm', true, quote.display_id)
+                  if (current(quote, cart, quoteTime(quote)))
+                    send('confirm', true, quote.display_id)
                 }}
               >
                 {!enabled
@@ -410,7 +430,7 @@ function App() {
       display_id:
         display_id ??
         (/^(yes|confirm|approve|yes please|place order)$/i.test(message.trim()) &&
-        current(quote, cart, Date.now())
+        current(quote, cart, quoteTime(quote))
           ? quote.display_id
           : undefined),
       cart_version: button ? cart.version : undefined,
@@ -442,13 +462,18 @@ function App() {
               reply = true
               break
             case 'choices':
-              choose(e.items)
+              choose(e.items.map((d) => ({ ...d, quantity: e.quantity })))
               break
             case 'cart_changed':
               setCart(e.cart)
               break
             case 'quote':
-              next = e.quote
+              next = {
+                ...e.quote,
+                sample: e.issued_at
+                  ? { server: Date.parse(e.issued_at), local: performance.now() }
+                  : undefined,
+              }
               add('Check the items, delivery details and total before approving.')
               reply = true
               break
@@ -487,6 +512,38 @@ function App() {
       tabs.postMessage('changed')
       refresh()
     })
+  const [mobile, resize] = useState(() => window.matchMedia('(max-width: 800px)').matches)
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 800px)')
+    const change = () => resize(media.matches)
+    media.addEventListener('change', change)
+    return () => media.removeEventListener('change', change)
+  }, [])
+  const drawer = mobile && panel === 'cart'
+  const drawerProps = drawer
+    ? {
+        role: 'dialog',
+        'aria-modal': true,
+        'aria-label': 'Cart and order tracking',
+        onKeyDown: (event) => {
+          if (!drawer) return
+          if (event.key === 'Escape') {
+            event.preventDefault()
+            open('')
+          }
+          if (event.key === 'Tab') {
+            const buttons = Array.from(
+              event.currentTarget.querySelectorAll('button:enabled'),
+            ).filter((b) => b.offsetWidth)
+            const edge = event.shiftKey ? buttons[0] : buttons.at(-1)
+            if (event.target === edge) {
+              event.preventDefault()
+              ;(event.shiftKey ? buttons.at(-1) : buttons[0])?.focus()
+            }
+          }
+        },
+      }
+    : {}
   if (profile === null) return <Welcome submit={submit} busy={busy} error={error} />
   if (!profile || !cart)
     return (
@@ -509,7 +566,7 @@ function App() {
     )
   return (
     <React.Fragment>
-      <header>
+      <header inert={drawer}>
         {brand}
         <nav>
           <button
@@ -528,14 +585,14 @@ function App() {
         </nav>
       </header>
       <main className="layout">
-        <section className="chat">
+        <section className="chat" inert={drawer}>
           <div className="row">
             <div>
               <small>YOUR FOOD ASSISTANT</small>
               <h2>Chat with Genie</h2>
             </div>
             <button type="button" ref={cartButton} className="mobile" onClick={() => open('cart')}>
-              Cart · {money(cart.total)}
+              {id ? 'Track order · ' : ''}Cart · {money(cart.total)}
             </button>
           </div>
           <div className="tags">
@@ -583,8 +640,10 @@ function App() {
                 disabled={busy}
                 onClick={() => send('choose ' + (i + 1), true)}
               >
-                {i + 1}. {d.name} · {money(d.price)} · {d.restaurant_id} · {d.eta_minutes} min ·
-                Spice {d.spice_level}/5
+                {i + 1}. {d.name} · {d.quantity} × {money(d.price)} ·{' '}
+                {d.restaurant_name || d.restaurant_id} · {d.veg_type}{' '}
+                {d.projected_total !== undefined && '· Total ' + money(d.projected_total)} ·{' '}
+                {d.eta_minutes} min · Spice {d.spice_level}/5
               </button>
             ))}
             {trace.length > 0 && (
@@ -634,7 +693,7 @@ function App() {
           </form>
           <small>Simulated ordering · No real payment or delivery</small>
         </section>
-        <div className={'rail ' + (panel === 'cart' ? 'visible' : '')}>
+        <div {...drawerProps} className={'rail ' + (panel === 'cart' ? 'visible' : '')}>
           <button type="button" ref={backButton} className="mobile" onClick={() => open('')}>
             ← Back to chat
           </button>

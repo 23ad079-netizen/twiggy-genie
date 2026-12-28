@@ -1,5 +1,10 @@
 # Delivery sequence after explicit approval
 
+## Local audit candidate · 28 December 2026
+
+The audit branch builds on published cc98d85. Local validation and the corrective inventory are described in reports/independent-audit-remediation.md. Prior milestones below are historical. Any deployment or publication requires a separate decision and confirmation of competition permission.
+
+
 **27 December 2026 | FINAL LIVE PRODUCTION UAT ACCEPTED — PUBLICATION PREPARATION COMPLETE (`dpl_8mhqUJeui8AuwWTTaoEwi7Wbv4s6` LIVE AT `https://twiggy-genie-staging-five.vercel.app`, `sin1`).** All 15 live UAT stages passed with **0 P0/P1/P2 defects** ([reports/final-production-user-acceptance.md](reports/final-production-user-acceptance.md)): 3/3 bounded simulated orders (high-value `₹2,058` double approval, full `150 s` `PLACED→DELIVERED` lifecycle + SSE replay, `<45 s` cancellation), G2 opt-in preference memory, cross-user isolation, and independent `@modelcontextprotocol/client` v2.6.0 discovery of exact 8 tools. Minor P3 mobile landing illustration overlap (`uat-02-landing-mobile.png`) deferred. Rollback preserved: `dpl_CXsk7G74D29szTet7RJwYWqPN1U7`. Release manifest unchanged: `reports/phase-12-release-files.sha256` (`8b4d752a...ee496`, 72 files). See [reports/final-publication-readiness.md](reports/final-publication-readiness.md) for pre-push checklist and organizer confirmation items. Checkpoint H remains **conditionally closed** (`249 / 300`, T11 `PARTIAL — Local PASS / Hosted Isolated Incomplete`).
 
 **27 December 2026 | FINAL PRODUCTION RELEASE VERIFIED — `dpl_8mhqUJeui8AuwWTTaoEwi7Wbv4s6` LIVE AT `https://twiggy-genie-staging-five.vercel.app` (`sin1`, 72-FILE MANIFEST `8b4d752a...ee496`, 5/5 HOSTED SMOKE CHECKS PASS).** Rollback preserved: `dpl_CXsk7G74D29szTet7RJwYWqPN1U7`. See [reports/phase-12.md](reports/phase-12.md) and [reports/final-product-audit.md](reports/final-product-audit.md). Checkpoint H remains **conditionally closed** (`249 / 300`, T11 `PARTIAL — Local PASS / Hosted Isolated Incomplete`, no demonstrated main app defect). Phase 9 **ACCEPTED**. *(Historical note below predates Phases 11–12.)*

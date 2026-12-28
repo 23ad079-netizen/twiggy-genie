@@ -1,5 +1,8 @@
 # Twiggy Genie
 
+**Local audit candidate, unpublished.** The last published baseline is cc98d85. Its active corrective deployment is recorded in [the release report](reports/corrective-production-release.md). Older deployment IDs and model scores below describe earlier snapshots. [Current local results and limitations](reports/independent-audit-remediation.md) supersede prior readiness claims for release decisions.
+
+
 **India AI Open — Round 2 (AI Engineer: Build)**  
 Safety-first, hybrid AI food-ordering agent separating natural-language interpretation from deterministic Commerce authority, backed by PostgreSQL 18 (Neon Free), Streamable HTTP MCP (`/mcp`), opt-in preference memory (`G2`), and simulated live order tracking (`G3`).
 
@@ -94,7 +97,7 @@ npm run db:stop
 
 ## 6. Hosted Endpoints, Test Logins & External MCP Usage
 
-- **Live Public Application:** `https://twiggy-genie-staging-five.vercel.app` (verified publicly accessible in incognito, `dpl_8mhqUJeui8AuwWTTaoEwi7Wbv4s6`, region `sin1`)
+- **Live Public Application:** `https://twiggy-genie-staging-five.vercel.app` (last verified production alias, `dpl_A7GNN8NkyrFJxjqvyxTB8dtYsrkj`, region `sin1`)
 - **MCP Endpoint:** `https://twiggy-genie-staging-five.vercel.app/mcp` (Streamable HTTP, `Authorization: Bearer <token>`)
 - **Evaluator Token Endpoint:** `POST https://twiggy-genie-staging-five.vercel.app/api/eval/token`
 - **Health Endpoints:** `GET /health/live` and `GET /health/ready`
@@ -152,7 +155,7 @@ Evaluated locally against PostgreSQL 18 (`120` restaurants, `3,000` dishes, `40`
 | **Incremental API cost** | **₹0** | **₹0** | **₹0** *(pending dashboard check)* |
 
 - **Matched cohort (`IDs 1–25`):** **25/25 identical per-case outcomes** between Groq and Ollama; Groq was **`7.5×` faster** at median LLM latency (`695 ms` vs `5,234 ms`).
-- **Live Production UAT (`dpl_8mhqUJeui8AuwWTTaoEwi7Wbv4s6`):** All 15 stages passed with **0 P0/P1/P2 defects** ([reports/final-production-user-acceptance.md](reports/final-production-user-acceptance.md)), including high-value double approval (`₹2,058`), full `150 s` `PLACED → DELIVERED` lifecycle + SSE `Last-Event-ID` replay, `<45 s` cancellation, G2 memory recall/isolation, and independent `@modelcontextprotocol/client` v2.6.0 discovery of exact 8 tools.
+- **Historical production UAT (`dpl_8mhqUJeui8AuwWTTaoEwi7Wbv4s6`):** All 15 stages passed with **0 P0/P1/P2 defects** ([reports/final-production-user-acceptance.md](reports/final-production-user-acceptance.md)), including high-value double approval (`₹2,058`), full `150 s` `PLACED → DELIVERED` lifecycle + SSE `Last-Event-ID` replay, `<45 s` cancellation, G2 memory recall/isolation, and independent `@modelcontextprotocol/client` v2.6.0 discovery of exact 8 tools.
 
 ## 8. Operations & Maintenance Checklist (Through 31 January 2027)
 
@@ -188,3 +191,7 @@ All evaluation metrics, test outcomes, failure histories, and limitations report
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — system architecture diagram, complete database data model, security flows, and trade-offs.
 - [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md) — 20-minute demo script and technical interview walkthrough covering deterministic confirmation IDs, ask-vs-act gating, real evaluation failures/fixes, and before/after results.
+
+## Local audit changes and AI usage
+
+Codex assisted with interpreting the audit, implementing scoped cart memory, search and accessibility changes, and running isolated regressions and local Qwen3 4B. Groq measurements below or above from previous releases are historical. No publication or hosted verification took place in this remediation. See [walkthrough](docs/WALKTHROUGH.md) for the current local flow. Use `node evals/vnext.mjs` to rescore the recorded comparisons with the original dataset present. The 72-file candidate inventory is `reports/remediation-release-v1.sha256`.

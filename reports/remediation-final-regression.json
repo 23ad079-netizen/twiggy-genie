@@ -1,0 +1,132 @@
+[
+  {
+    "suite": "typecheck",
+    "exit": 0,
+    "evidence": []
+  },
+  {
+    "suite": "build",
+    "exit": 0,
+    "evidence": [
+      "Bundle scan passed 4 files"
+    ]
+  },
+  {
+    "suite": "test",
+    "exit": 0,
+    "evidence": [
+      " Test Files  12 passed (12)",
+      "      Tests  124 passed (124)",
+      "   Duration  6.49s (import 56%, transform 31%, tests 9%, worker 4%)"
+    ]
+  },
+  {
+    "suite": "test:browser",
+    "exit": 0,
+    "evidence": [
+      "PASS PostgreSQL 18.4 nine runtime privilege denials",
+      "browser welcome",
+      "browser signup",
+      "browser profile",
+      "browser keyboard",
+      "browser keyboard-tab",
+      "browser clarified",
+      "browser safe-text-and-activity",
+      "browser quantity",
+      "browser swap",
+      "browser review",
+      "browser second-tab",
+      "browser approve",
+      "browser placed",
+      "browser cancelled",
+      "browser mobile",
+      "browser mobile-review",
+      "browser cut",
+      "browser recovered",
+      "browser tracking-mobile",
+      "browser delivered-clock",
+      "browser recall",
+      "browser usual-preview",
+      "browser usual-placed",
+      "browser isolated",
+      "browser passed",
+      "local reconciliation { orders: 3, cancelled: 1, approvals: 4, active: 0 } nested HTTP 131",
+      "verified delivered and opt-in [ { consent: 1, count: 1 } ]"
+    ]
+  },
+  {
+    "suite": "extended",
+    "exit": 0,
+    "evidence": [
+      "PASS PostgreSQL 18.4 nine runtime privilege denials",
+      "browser mixed-start",
+      "browser delivered-clock",
+      "browser mixed-history",
+      "browser overnight",
+      "browser passed",
+      "local reconciliation { orders: 1, cancelled: 0, approvals: 1, active: 0 } nested HTTP 87"
+    ]
+  },
+  {
+    "suite": "test:agent",
+    "exit": 0,
+    "evidence": [
+      "PASS nested order, reload, displayed consent scripted 705 ms",
+      "PASS shared concurrent reservation, cooldown, takeover and stale fence",
+      "PASS high value and replay 92",
+      "PASS local post-commit cut and turn recovery, no duplicate, no transaction during stream wait",
+      "PASS recovery nested requests 113"
+    ]
+  },
+  {
+    "suite": "test:turns",
+    "exit": 0,
+    "evidence": [
+      "ℹ tests 4"
+    ]
+  },
+  {
+    "suite": "test:providers",
+    "exit": 0,
+    "evidence": [
+      "ℹ tests 3"
+    ]
+  },
+  {
+    "suite": "test:web",
+    "exit": 0,
+    "evidence": [
+      "ℹ tests 3"
+    ]
+  },
+  {
+    "suite": "test:mcp",
+    "exit": 0,
+    "evidence": [
+      "PASS local route order, Node entry import, HTTPS and isolated TLS endpoint configuration",
+      "PASS local routing model, old query denial, method, SPA and production asset",
+      "PASS two independent evaluator identities, exact eight schemas and annotations [ '200/2026-07-28/application/json' ] [",
+      "PASS legacy 2025-11-25 initialize, 202, list, SSE view",
+      "PASS 15 local rehearsal tasks",
+      "PASS HTTP auth, origin, spoofed metadata, verbs, malformed RPC, strict quantities and forged fields",
+      "PASS concurrent cart and placement receipts {\"active\":0,\"portions\":0,\"versions\":1,\"receipts\":2,\"live\":0,\"approvals\":1,\"orders\":1,\"states\":[\"PLACED\"]}",
+      "PASS routed WEB filters, nested menu and invalid parameters",
+      "PASS expired parent, revocation, expiration, disabled user, SDK and independent HTTP denial before dispatch",
+      "PASS eggetarian, explicit exclusion, unresolved allergy, failed swap and six edit variants",
+      "PASS distinct keys, lost challenge, policy vs purchase {\"active\":1,\"portions\":1,\"versions\":3,\"receipts\":1,\"live\":0,\"approvals\":1,\"orders\":1,\"states\":[\"PLACED\"]}",
+      "PASS supersession, EXTRA omission, exclusive expiry, unsupported location, closure, overflow, contradictory metadata and DB missing metadata denial",
+      "PASS eight original descriptions neutralized without ranking drift or writes, synthetic labels suppressed",
+      "PASS simulated missing allergen metadata fails closed through MCP",
+      "PASS zero outbound fetch attempts from production server and SDK harness"
+    ]
+  },
+  {
+    "suite": "test:transport",
+    "exit": 0,
+    "evidence": [
+      "  disposed: 7,",
+      "  disposed: 9,",
+      "} { finish: 7, response_close: 9, disposed: 9, released: 2, deadline: 1 }"
+    ]
+  }
+]

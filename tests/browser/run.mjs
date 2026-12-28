@@ -1,3 +1,4 @@
+import { Problem } from '../../apps/server/dist/auth/credentials.js'
 import { createServer } from 'node:http'
 import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
@@ -19,9 +20,14 @@ async function capture(profile, origin, step) {
   const ws = new WebSocket(page.webSocketDebuggerUrl)
   try {
     await once(ws, 'open')
-    const tab = step === 'keyboard-tab' || step === 'keyboard-enter'
-    const key = step === 'keyboard-enter' ? 'Enter' : 'Tab'
-    const keys = { key, code: key, windowsVirtualKeyCode: key === 'Enter' ? 13 : 9 }
+    const tab = step.startsWith('keyboard-')
+    const key = step === 'keyboard-enter' ? 'Enter' : step === 'keyboard-escape' ? 'Escape' : 'Tab'
+    const keys = {
+      key,
+      code: key,
+      windowsVirtualKeyCode: key === 'Enter' ? 13 : key === 'Escape' ? 27 : 9,
+      modifiers: step === 'keyboard-back' ? 8 : 0,
+    }
     const message = once(ws, 'message')
     ws.send(
       JSON.stringify(
@@ -39,7 +45,7 @@ async function capture(profile, origin, step) {
                 clip: {
                   x: 0,
                   y: 0,
-                  width: step === 'mobile-review' ? 375 : 1180,
+                  width: step === 'tracking-mobile' ? 390 : step === 'mobile-review' ? 375 : 1180,
                   height: 900,
                   scale: 1,
                 },
@@ -50,7 +56,10 @@ async function capture(profile, origin, step) {
     const response = JSON.parse((await message)[0].data)
     assert(response.result)
     if (!tab)
-      writeFileSync('reports/phase-9-' + step + '.png', Buffer.from(response.result.data, 'base64'))
+      writeFileSync(
+        'reports/remediation-' + step + '.png',
+        Buffer.from(response.result.data, 'base64'),
+      )
     else
       ws.send(
         JSON.stringify({
@@ -78,8 +87,11 @@ export async function browser(db, owner, focusOnly = false) {
   }
   const root = realpathSync('.twiggy'),
     profile = mkdtempSync(resolve(root, 'browser-'))
+  let elapsed = 0
   let plans = 0
-  let inject = true,
+  const extended = !focusOnly && process.env.LOCAL_BROWSER_SUITE === 'memory'
+  let limitOnce = extended
+  let inject = !extended,
     child,
     timer,
     cut = false,
@@ -93,7 +105,11 @@ export async function browser(db, owner, focusOnly = false) {
         r.send(
           '<style>body{margin:0}iframe{border:none}</style><iframe src="/deep" width="1180" height="900"></iframe><script type="module" src="/scenario.js"></script>'.replace(
             'src="/deep"',
-            focusOnly ? 'data-focus="yes" src="/deep"' : 'src="/deep"',
+            extended
+              ? 'data-memory="yes" src="/deep"'
+              : focusOnly
+                ? 'data-focus="yes" src="/deep"'
+                : 'src="/deep"',
           ),
         ),
       )
@@ -101,8 +117,23 @@ export async function browser(db, owner, focusOnly = false) {
       shell.post('/step/:step', async (req, res) => {
         const s = req.params.step
         if (/^[a-z0-9_-]{1,45}$/i.test(s)) console.log('browser', s)
+        if (s === 'overnight') elapsed = 6 * 3600000
+        if (s === 'delivered-clock') elapsed += 151000
         if (s === 'cut') cut = true
-        if (['approve', 'mobile-review', 'welcome', 'keyboard-tab', 'keyboard-enter'].includes(s)) {
+        if (
+          [
+            'mixed-history',
+            'usual-preview',
+            'tracking-mobile',
+            'approve',
+            'mobile-review',
+            'welcome',
+            'keyboard-back',
+            'keyboard-escape',
+            'keyboard-tab',
+            'keyboard-enter',
+          ].includes(s)
+        ) {
           try {
             await capture(profile, origin, s)
           } catch {
@@ -156,13 +187,19 @@ export async function browser(db, owner, focusOnly = false) {
         db,
         env,
         () => {},
-        focusOnly ? undefined : () => new Date('2026-06-02T19:00:00+05:30'),
+        focusOnly ? undefined : () => new Date(Date.parse('2026-06-02T19:00:00+05:30') + elapsed),
         focusOnly
           ? async () => {
               plans++
               assert.fail('unexpected model')
             }
-          : async (p) => ({ action: 'search', query: p.query, quantity: p.quantity }),
+          : async (p) => {
+              if (limitOnce) {
+                limitOnce = false
+                throw new Problem(429, 'MODEL_LIMIT')
+              }
+              return { action: 'search', query: p.query, quantity: p.quantity }
+            },
       ),
     )
     shell.use(express.static('apps/web/dist'))
@@ -206,7 +243,7 @@ export async function browser(db, owner, focusOnly = false) {
       assert(nested > 0)
       return { plans, nested }
     }
-    assert(reconnected && !cut && nested > 8)
+    if (!extended) assert(reconnected && !cut && nested > 8)
     const data = await transaction(
       owner,
       async (c) =>
@@ -217,7 +254,22 @@ export async function browser(db, owner, focusOnly = false) {
         ).rows[0],
     )
     console.log('local reconciliation', data, 'nested HTTP', nested)
-    assert.deepEqual(data, { orders: 2, cancelled: 1, approvals: 3, active: 0 })
+    if (extended) {
+      assert.deepEqual(data, { orders: 1, cancelled: 0, approvals: 1, active: 0 })
+      return
+    }
+    assert.deepEqual(data, { orders: 3, cancelled: 1, approvals: 4, active: 0 })
+    const rows = await transaction(
+      owner,
+      async (c) =>
+        (
+          await c.query(
+            "select (select count(*)::int from profiles where memory_enabled) consent, count(*)::int from orders where status='DELIVERED'",
+          )
+        ).rows,
+    )
+    assert.deepEqual(rows, [{ consent: 1, count: 1 }])
+    console.log('verified delivered and opt-in', rows)
   } finally {
     clearTimeout(timer)
     if (child && child.exitCode === null) {

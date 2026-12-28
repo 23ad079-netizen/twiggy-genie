@@ -3,33 +3,90 @@ import { createHash } from 'node:crypto'
 import { readFileSync, existsSync } from 'node:fs'
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'))
 const baseline = json('reports/phase-1b-baseline.json')
-// Preserve the original Phase 1B manifest and pin the approved traceability edit separately.
-const readinessTrace = 'a611a0da37b84dddd57e2bc9e97dadf87f6efd1a4e573cb1b8d61a22d4d02b26'
-const revised = new Set([
-  'IMPLEMENTATION_ROADMAP.md',
-  'DETAILED_IMPLEMENTATION_PLAN.md',
-  'PHASE_1_EXECUTION_PLAN.md',
-  'VERIFICATION_AND_ACCEPTANCE_PLAN.md',
-  'reports/phase-1.md',
-  'reports/risk-register.md',
-])
-assert.equal(Object.keys(baseline).length, 80)
-let checked = 0
-for (const [file, digest] of Object.entries(baseline)) {
-  if (revised.has(file)) continue
-  if (file === 'REQUIREMENT_TRACEABILITY.md') {
-    assert.equal(
-      createHash('sha256').update(readFileSync(file)).digest('hex'),
-      readinessTrace,
+const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
+const verify = (file, expected, bytes = readFileSync(file)) =>
+  assert.equal(hash(bytes), expected, file)
+const loadManifest = (file, expected) => {
+  const raw = readFileSync(file)
+  verify(file, expected, raw)
+  const files = new Map()
+  for (const row of raw.toString().trim().split(/\r?\n/)) {
+    const match = /^([0-9a-f]{64})  ([a-zA-Z0-9./_-]+)$/.exec(row)
+    assert(
+      match && !match[2].startsWith('/') && !match[2].includes('..') && !files.has(match[2]),
       file,
     )
-    console.log('Verified hosted core and local Phase 9 status trace')
-    continue
+    files.set(match[2], match[1])
   }
-  assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'), digest, file)
-  checked++
+  return files
 }
-console.log(checked, 'unchanged baseline hashes')
+verify(
+  'reports/phase-1b-baseline.json',
+  '757e236a48e5d24e9bd8db8da4750c8ba30d018c346f4443bed907e850168e83',
+)
+const prior = loadManifest(
+  'reports/recovery-fix-release-files.sha256',
+  '59f4c041215394bdcfc96561a167291ddae18c2a8a2519ab50c81089f99e0a9f',
+)
+const release = loadManifest(
+  'reports/remediation-release-v1.sha256',
+  '47cbe45a1ae43055574f223a5026a4751fc1fd6c47f7dc9e0984746f04c2b552',
+)
+const oldSupport = loadManifest(
+  'reports/remediation-support-v1.sha256',
+  '515bc6fd01f38500f828704cdbe5aaae0afd54266c3486aaf6751c04db74c060',
+)
+const supporting = loadManifest(
+  'reports/remediation-support-v2.sha256',
+  'e5416c9f3402cce2d5d09612ed4ed4e7e1135463c575630a2437cd47e5d5a5de',
+)
+assert.equal(supporting.size, 24)
+for (const [file, digest] of oldSupport) {
+  assert(supporting.has(file))
+  if (!['evals/runner.ts', 'evals/vnext.mjs', 'tests/agent/remediation.mjs'].includes(file))
+    assert.equal(supporting.get(file), digest, file)
+}
+assert.equal(prior.size, 72)
+assert.deepEqual([...prior.keys()], [...release.keys()])
+const changed = new Set([
+  'apps/server/src/agent/controller.ts',
+  'apps/server/src/agent/proposals.ts',
+  'apps/server/src/agent/turns.ts',
+  'apps/web/src/App.jsx',
+  'packages/contracts/src/http.ts',
+])
+for (const [file, digest] of release) {
+  if (!changed.has(file)) assert.equal(digest, prior.get(file), file)
+  verify(file, digest)
+}
+for (const [file, digest] of supporting) verify(file, digest)
+assert.equal(Object.keys(baseline).length, 80)
+let original = 0
+for (const [file, digest] of Object.entries(baseline)) {
+  if (supporting.has(file)) continue
+  verify(file, digest)
+  original++
+}
+const fixture = 'tests/evals/classifier.test.ts'
+assert(supporting.has(fixture))
+assert.throws(
+  () =>
+    verify(
+      fixture,
+      supporting.get(fixture),
+      Buffer.concat([readFileSync(fixture), Buffer.from('unauthorized change')]),
+    ),
+  { code: 'ERR_ASSERTION' },
+)
+console.log(
+  'Verified historical pins, unchanged baseline',
+  original,
+  'release',
+  release.size,
+  'support',
+  supporting.size,
+  'tamper rejected',
+)
 const lock = json('package-lock.json').packages
 const root = json('package.json')
 assert.deepEqual(root.workspaces, lock[''].workspaces)

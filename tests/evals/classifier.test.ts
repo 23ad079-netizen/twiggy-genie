@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-export function classifyChat(res: {
+function classifyChat(res: {
   httpStatus: number
   streamDone: boolean
   errorCode: string | null

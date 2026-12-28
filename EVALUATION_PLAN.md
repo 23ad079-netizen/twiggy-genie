@@ -1,5 +1,10 @@
 # Evaluation design | No runs yet
 
+## Local audit candidate · 28 December 2026
+
+For vNext-1 compare reports/remediation-pre.jsonl and reports/remediation-conversations.jsonl at 19:00 IST with the original fixed pin. Recompute with node evals/vnext.mjs. Evaluate offered IDs, prices, venues, quantity and ETA against raw fixtures. Count only independently infeasible searched refusals, eligible discovery or fully demonstrated actions. A first-turn clarification does not complete a journey. Inspect separate continuation records and DB-backed outcomes. Missing evidence stays unknown. Historical legacy passes, single-turn strict passes and conditional follow-up outcomes have distinct denominators. The Ollama model sample before correction covers IDs 1–8 only.
+
+
 ## Harness
 
 Plan npm run eval with default IDs 1–40 and explicit subset selection. Require ≥25 distinct supplied IDs for release. Freeze fixture hashes, git revision, dependency lock, model identifier, parameters, prompt version, free quota snapshot and test clock (19:00 IST, both schedules active). Reset isolated Postgres between suites and use a fresh web account per case with fixture profile, centroid pin and ₹2,000 fallback only where omitted. Exercise actual chat HTTP stream → live model → network MCP → Commerce → database. No expected values sent to model. Run separate hosted live-clock bearer tests via exact eval endpoint. No evaluator-only business logic.

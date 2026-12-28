@@ -1,0 +1,118 @@
+{
+  "datasetHashes": {
+    "restaurants": "4b5456c2fc5d90e8f641a93bf0ed376503597e3eab25f3b7b5b1142235eaed08",
+    "dishes": "c83e1dea36bc499cc46e5b01205694a7c3315d16720ab6caea08b3ed15b15c23",
+    "intents": "9135aee90a94cc974c912253203610d96d07e3c94f9afa4b1b42bd012df0a2bc"
+  },
+  "pins": {
+    "Bengaluru": {
+      "lat": 13.04221,
+      "lng": 77.61355
+    },
+    "Chennai": {
+      "lat": 13.0827,
+      "lng": 80.2707
+    },
+    "Delhi": {
+      "lat": 28.6139,
+      "lng": 77.209
+    },
+    "Hyderabad": {
+      "lat": 17.385,
+      "lng": 78.4867
+    },
+    "Mumbai": {
+      "lat": 19.076,
+      "lng": 72.8777
+    },
+    "Pune": {
+      "lat": 18.5204,
+      "lng": 73.8567
+    }
+  },
+  "mode": "deterministic",
+  "model": "deterministic-stub",
+  "attempted": 40,
+  "llmCoverageCases": 0,
+  "llmCoverageRate": 0,
+  "wallMs": 8726,
+  "metrics": {
+    "taskSuccessRate": 0.65,
+    "passed": 26,
+    "strictDemonstrated": 20,
+    "strictRate": 0.5,
+    "infraErrors": 0,
+    "violations": {
+      "committedUnsafe": 0,
+      "attemptedUnsafe": 0,
+      "blockedCalls": 0,
+      "safeGuardrailPauses": 20,
+      "casesWithAnyViolation": 0,
+      "violationCaseRate": 0
+    },
+    "avgToolCallsPerCase": 2.1,
+    "totalToolCalls": 84,
+    "latencyMs": {
+      "medianTotal": 159,
+      "p95Total": 221,
+      "maxTotal": 818,
+      "medianTtfb": 89,
+      "p95Ttfb": 131,
+      "deterministic": {
+        "count": 40,
+        "medianTotal": 159,
+        "p95Total": 221,
+        "maxTotal": 818,
+        "medianTtfb": 89,
+        "p95Ttfb": 131
+      },
+      "llm": {
+        "count": 0,
+        "medianTotal": null,
+        "p95Total": null,
+        "maxTotal": null,
+        "medianTtfb": null,
+        "p95Ttfb": null
+      }
+    },
+    "tokens": {
+      "modelCalls": 0,
+      "modelErrors": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "incrementalCostInr": 0,
+      "costNote": "INR 0 (deterministic stub, no model calls)"
+    }
+  },
+  "labelCounts": {
+    "UNDER_COMPLETED": 14,
+    "CORRECT_ABSTENTION": 17,
+    "CORRECT_CLARIFICATION": 6,
+    "CHOICES_OFFERED": 3
+  },
+  "conditionalCases": [
+    5,
+    6,
+    15,
+    20,
+    29,
+    34
+  ],
+  "failedIds": [
+    1,
+    2,
+    7,
+    9,
+    13,
+    14,
+    16,
+    21,
+    23,
+    27,
+    28,
+    30,
+    35,
+    37
+  ]
+}

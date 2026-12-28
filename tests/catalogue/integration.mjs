@@ -82,6 +82,95 @@ export async function exercise(_, db) {
         headers: { origin, 'content-type': 'application/json' },
         body: JSON.stringify(body),
       })
+    const pins = JSON.parse(readFileSync('evals/city-pins.json'))
+    const form = readFileSync('apps/web/src/Auth.jsx', 'utf8')
+    assert.equal(Object.keys(pins).length, 6)
+    for (const [city, pin] of Object.entries(pins)) {
+      assert(form.includes(city + ': [' + pin.lat + ', ' + pin.lng + ']'))
+      const response = await post('/api/signup', {
+        email: city.toLowerCase() + '@example.org',
+        password: randomBytes(20).toString('hex'),
+        profile: {
+          city,
+          ...pin,
+          address: 'Local fixture',
+          diet: 'nonveg',
+          allergens: [],
+          budget: 5000,
+        },
+      })
+      assert.equal(response.status, 201)
+      const uid = (await response.json()).user_id
+      const headers = {
+        cookie: response.headers.get('set-cookie').split(';')[0],
+        origin,
+        'x-csrf-token': response.headers.get('x-csrf-token'),
+        'content-type': 'application/json',
+      }
+      async function api(url, body, method = body ? 'POST' : 'GET', status = 200) {
+        const res = await fetch(base + url, { method, headers, body: JSON.stringify(body) })
+        const data = await res.json()
+        assert.equal(
+          res.status,
+          status,
+          city + ' ' + url + ' ' + res.status + ' ' + (data.error?.code ?? ''),
+        )
+        return data
+      }
+      const profile = await api('/api/profile')
+      assert.deepEqual([profile.city, profile.lat, profile.lng], [city, pin.lat, pin.lng])
+      const hit = (await api(root)).restaurants[0]
+      const id = hit.restaurant.restaurant_id
+      const r = restaurants.find((x) => x.id === id)
+      const d = dishes.find((x) => x.id === hit.best_match.dish_id)
+      assert.equal(r.city, city)
+      assert.equal(d.restaurant_id, id)
+      const rad = Math.PI / 180
+      const km =
+        6371 *
+        Math.acos(
+          Math.sin(r.lat * rad) * Math.sin(pin.lat * rad) +
+            Math.cos(r.lat * rad) * Math.cos(pin.lat * rad) * Math.cos((r.lng - pin.lng) * rad),
+        )
+      assert(Math.abs(distance(r, pin) - km) < 1e-6)
+      const travel = Math.ceil(km * 3),
+        eta = d.prep_minutes + travel
+      assert.equal(hit.projected_eta_minutes, eta)
+      const eligible = async (cap) =>
+        (await api(path(id) + '?limits.max_eta_minutes=' + cap)).dishes.find(
+          (x) => x.dish_id === d.id,
+        ).eligible
+      assert(await eligible(eta))
+      assert(!(await eligible(eta - 1)))
+      await api('/api/cart/items', { dish_id: d.id, limits: { max_eta_minutes: eta } })
+      const quote = await api('/api/orders/preview', {})
+      const other = city === 'Delhi' ? 'Mumbai' : 'Delhi'
+      await api('/api/profile', { revision: profile.revision, city: other }, 'PATCH', 400)
+      const edited = await api(
+        '/api/profile',
+        { revision: profile.revision, city: other, ...pins[other] },
+        'PATCH',
+      )
+      assert.equal(edited.city, other)
+      const cart = await api('/api/cart')
+      assert(cart.blockers.length > 0)
+      assert.equal(
+        (await q('SELECT state FROM confirmations WHERE user_id=$1', [uid]))[0].state,
+        'VOID',
+      )
+      assert(quote.confirmation_id)
+      console.log(
+        'CITY',
+        city,
+        id,
+        d.id,
+        km.toFixed(6),
+        d.prep_minutes,
+        travel,
+        eta,
+        'boundary, move, void',
+      )
+    }
     const credentials = await post('/api/signup', {
       email: 'catalogue@example.org',
       password: randomBytes(20).toString('hex'),
